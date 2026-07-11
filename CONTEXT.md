@@ -27,14 +27,26 @@ _Avoid_: Reconciliation (too broad — 3-Way Match is this specific PO/GR/Invoic
 The 3-Way Match outcome when quantity or price differences exceed the configured tolerance. An Exception blocks entry to the Approval Chain until it is Overridden. Distinct from Rejected — Exception is a match-engine result; Rejected is an approval-chain decision.
 
 **Override**:
-The act of clearing an Exception so the Invoice can proceed into the Approval Chain despite the mismatch. Performed by the same Approver who holds the DOA Level required for that invoice's amount — there is no separate exception-handling role. Recorded as its own Audit Event (distinct from the eventual approve/reject decision).
+The act of clearing an Exception so the Invoice can proceed into the Approval Chain despite the mismatch. Only the Approver holding the DOA Level required for that invoice's amount can Override — no other Role can clear an Exception directly (see Escalation). Recorded as its own Audit Event (distinct from the eventual approve/reject decision).
+
+**Escalation**:
+The act of an AP Clerk flagging an Exception to the Approver holding the DOA Level required for that invoice's amount. Escalation does not clear the Exception and does not change Invoice Status — it only routes attention to whoever has the authority to Override. Recorded as its own Audit Event.
+_Avoid_: Override (Escalation carries no clearing authority; only an Approver can Override)
+
+**Role**:
+The account type governing what a user can see and do: Vendor, AP Clerk, Approver, or Auditor. Every user has exactly one Role. Only the Approver Role additionally carries a DOA Level.
 
 **DOA Level**:
-An Approver's delegated sign-off authority tier. Each Approver has one DOA Level; an Invoice's amount determines the minimum DOA Level required to approve it. DOA Level is the single concept governing both "who can act on this invoice" and "what an approver is scoped to see" — there is no separate notion of Role layered on top.
-_Avoid_: Role (collapsed into DOA Level — see decision above)
+An Approver's delegated sign-off authority tier (Approver-only — see Role). Each Approver has one DOA Level; an Invoice's amount determines the minimum DOA Level required to approve it. DOA Level governs an Approver's queue scope and Override/approve/reject authority; it says nothing about non-Approver Roles, whose access is governed by Role alone.
 
 **Approver**:
-A user holding a DOA Level, who can Override Exceptions and approve/reject Invoices within their queue (invoices at or below their DOA Level that haven't yet been decided by them).
+The Role held by a user with a DOA Level, who can Override Exceptions and approve/reject Invoices within their queue (invoices at or below their DOA Level that haven't yet been decided by them).
+
+**AP Clerk**:
+The Role responsible for monitoring 3-Way Match results across all DOA bands — not scoped to any one amount range. Can Escalate an Exception to the responsible Approver but cannot Override it themselves.
+
+**Auditor**:
+The Role with read-only access to the Audit Trail across all Invoices and all DOA bands. Cannot Override, Escalate, approve, or reject.
 
 **Approval Chain**:
 The ordered sequence of Approver sign-offs an Invoice must pass through, determined by its amount's DOA Level requirement (single approval under the low tier, two levels above the high tier). Canonical term — the brief's "approval workflow" and "approval routing" refer to the same thing.

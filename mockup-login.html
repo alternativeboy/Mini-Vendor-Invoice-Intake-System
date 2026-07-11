@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup - Meridian AP Login</title>
+  <script>
+    (function () {
+      if (localStorage.getItem('meridian_authenticated') === '1') {
+        window.location.href = 'mockup-vendor-dashboard.html';
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            background: 'oklch(var(--background))',
+            foreground: 'oklch(var(--foreground))',
+            card: { DEFAULT: 'oklch(var(--card))', foreground: 'oklch(var(--card-foreground))' },
+            primary: { DEFAULT: 'oklch(var(--primary))', foreground: 'oklch(var(--primary-foreground))' },
+            secondary: { DEFAULT: 'oklch(var(--secondary))', foreground: 'oklch(var(--secondary-foreground))' },
+            muted: { DEFAULT: 'oklch(var(--muted))', foreground: 'oklch(var(--muted-foreground))' },
+            accent: { DEFAULT: 'oklch(var(--accent))', foreground: 'oklch(var(--accent-foreground))' },
+            destructive: { DEFAULT: 'oklch(var(--destructive))', foreground: 'oklch(var(--destructive-foreground))' },
+            border: 'oklch(var(--border))',
+            input: 'oklch(var(--input))',
+            ring: 'oklch(var(--ring))'
+          },
+          borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: 1 0 0;
+      --foreground: 0.145 0 0;
+      --card: 1 0 0;
+      --card-foreground: 0.145 0 0;
+      --primary: 0.545 0.175 149.214;
+      --primary-foreground: 0.985 0 0;
+      --secondary: 0.97 0 0;
+      --secondary-foreground: 0.205 0 0;
+      --muted: 0.97 0 0;
+      --muted-foreground: 0.556 0 0;
+      --accent: 0.97 0 0;
+      --accent-foreground: 0.205 0 0;
+      --destructive: 0.577 0.245 27.325;
+      --destructive-foreground: 0.985 0 0;
+      --border: 0.922 0 0;
+      --input: 0.922 0 0;
+      --ring: 0.545 0.175 149.214;
+      --radius: 0.625rem;
+    }
+    .dark {
+      --background: 0.145 0 0;
+      --foreground: 0.985 0 0;
+      --card: 0.205 0 0;
+      --card-foreground: 0.985 0 0;
+      --primary: 0.627 0.194 149.214;
+      --primary-foreground: 0.145 0 0;
+      --secondary: 0.269 0 0;
+      --secondary-foreground: 0.985 0 0;
+      --muted: 0.269 0 0;
+      --muted-foreground: 0.708 0 0;
+      --accent: 0.269 0 0;
+      --accent-foreground: 0.985 0 0;
+      --destructive: 0.577 0.245 27.325;
+      --destructive-foreground: 0.985 0 0;
+      --border: 1 0 0 / 10%;
+      --input: 1 0 0 / 10%;
+      --ring: 0.627 0.194 149.214;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: oklch(var(--background));
+      color: oklch(var(--foreground));
+    }
+  </style>
+</head>
+<body>
+  <div class="flex min-h-screen items-center justify-center bg-background p-4 relative">
+    <button onclick="toggleDarkMode()" class="absolute right-4 top-4 inline-flex items-center justify-center rounded-md h-10 w-10 hover:bg-accent hover:text-accent-foreground transition-colors">
+      <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+
+    <div class="w-full max-w-md">
+      <div class="flex flex-col items-center gap-2 mb-8">
+        <div class="h-11 w-11 rounded-lg bg-primary flex items-center justify-center">
+          <svg class="h-6 w-6 text-primary-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+        </div>
+        <span class="text-lg font-semibold">Meridian AP</span>
+        <span class="text-sm text-muted-foreground">Vendor Invoice Intake System</span>
+      </div>
+
+      <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm">
+        <div class="p-6 pb-0">
+          <div class="inline-flex h-10 w-full items-center justify-center rounded-md bg-muted p-1 text-muted-foreground">
+            <button id="tab-btn-vendor" onclick="switchTab('vendor')" class="flex-1 inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium bg-background text-foreground shadow-sm transition-colors">Vendor</button>
+            <button id="tab-btn-staff" onclick="switchTab('staff')" class="flex-1 inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors">Approver / Staff</button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <!-- Vendor tab -->
+          <div id="tab-vendor">
+            <div class="mb-4">
+              <h2 class="text-lg font-semibold leading-none tracking-tight">Vendor sign in</h2>
+              <p class="text-sm text-muted-foreground mt-1.5">Access your invoices and submission status.</p>
+            </div>
+            <form class="space-y-4" onsubmit="signIn('vendor'); return false;">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">Work email</label>
+                <input type="email" placeholder="maria.santos@apexindustrial.com"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2" />
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-sm font-medium leading-none">Password</label>
+                  <a href="#" class="text-xs text-primary hover:underline">Forgot password?</a>
+                </div>
+                <div class="relative">
+                  <input id="vendor-pw" type="password" placeholder="••••••••"
+                    class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2" />
+                  <button type="button" onclick="togglePw()" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="w-full inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                Sign in
+              </button>
+            </form>
+            <p class="text-center text-sm text-muted-foreground mt-6">
+              New vendor? <a href="#" class="text-primary hover:underline">Request portal access</a>
+            </p>
+          </div>
+
+          <!-- Staff tab -->
+          <div id="tab-staff" class="hidden">
+            <div class="mb-4">
+              <h2 class="text-lg font-semibold leading-none tracking-tight">Approver &amp; staff sign in</h2>
+              <p class="text-sm text-muted-foreground mt-1.5">Uses your organization account via single sign-on.</p>
+            </div>
+            <button onclick="signIn('staff')" class="w-full inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+              <svg class="h-4 w-4" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+              Sign in with Microsoft
+            </button>
+            <div class="flex items-center gap-3 my-6">
+              <div class="h-px flex-1 bg-border"></div>
+              <span class="text-xs text-muted-foreground">Secured by OIDC · Entra ID</span>
+              <div class="h-px flex-1 bg-border"></div>
+            </div>
+            <p class="text-xs text-muted-foreground text-center">Department heads, finance directors, AP clerks, auditors, and admins authenticate here. Once signed in, use the "Viewing as" switcher to preview any staff persona (this demo has no real per-user backend).</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-muted-foreground mt-6">© 2026 Meridian AP · Internal portfolio demo</p>
+    </div>
+  </div>
+
+  <div class="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3 shadow-lg" id="toast" style="display:none">
+    <svg class="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <p class="text-sm font-medium">Signed in — no real authentication occurs in this demo</p>
+  </div>
+
+  <script>
+    function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+    function togglePw() {
+      const input = document.getElementById('vendor-pw');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+    function switchTab(tab) {
+      const vendorTab = document.getElementById('tab-vendor');
+      const staffTab = document.getElementById('tab-staff');
+      const vendorBtn = document.getElementById('tab-btn-vendor');
+      const staffBtn = document.getElementById('tab-btn-staff');
+      if (tab === 'vendor') {
+        vendorTab.classList.remove('hidden'); staffTab.classList.add('hidden');
+        vendorBtn.classList.add('bg-background', 'text-foreground', 'shadow-sm'); vendorBtn.classList.remove('text-muted-foreground');
+        staffBtn.classList.remove('bg-background', 'text-foreground', 'shadow-sm'); staffBtn.classList.add('text-muted-foreground');
+      } else {
+        staffTab.classList.remove('hidden'); vendorTab.classList.add('hidden');
+        staffBtn.classList.add('bg-background', 'text-foreground', 'shadow-sm'); staffBtn.classList.remove('text-muted-foreground');
+        vendorBtn.classList.remove('bg-background', 'text-foreground', 'shadow-sm'); vendorBtn.classList.add('text-muted-foreground');
+      }
+    }
+    function signIn(kind) {
+      localStorage.setItem('meridian_authenticated', '1');
+      if (kind === 'vendor') {
+        localStorage.setItem('meridian_demo_role', 'vendor');
+        window.location.href = 'mockup-vendor-dashboard.html';
+      } else {
+        if (!localStorage.getItem('meridian_demo_role') || ROLE_KEYS_NOT_STAFF.includes(localStorage.getItem('meridian_demo_role'))) {
+          localStorage.setItem('meridian_demo_role', 'doa2');
+        }
+        window.location.href = 'mockup-approver-queue.html';
+      }
+    }
+    const ROLE_KEYS_NOT_STAFF = ['vendor'];
+  </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup - Approver Queue</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.has('auth')) {
+        var v = params.get('auth');
+        localStorage.setItem('meridian_require_auth', (v === 'false' || v === '0') ? '0' : '1');
+      }
+      var requireAuth = localStorage.getItem('meridian_require_auth') === '1';
+      var authenticated = localStorage.getItem('meridian_authenticated') === '1';
+      if (requireAuth && !authenticated) window.location.href = 'mockup-login.html';
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            background: 'oklch(var(--background))',
+            foreground: 'oklch(var(--foreground))',
+            card: { DEFAULT: 'oklch(var(--card))', foreground: 'oklch(var(--card-foreground))' },
+            primary: { DEFAULT: 'oklch(var(--primary))', foreground: 'oklch(var(--primary-foreground))' },
+            secondary: { DEFAULT: 'oklch(var(--secondary))', foreground: 'oklch(var(--secondary-foreground))' },
+            muted: { DEFAULT: 'oklch(var(--muted))', foreground: 'oklch(var(--muted-foreground))' },
+            accent: { DEFAULT: 'oklch(var(--accent))', foreground: 'oklch(var(--accent-foreground))' },
+            destructive: { DEFAULT: 'oklch(var(--destructive))', foreground: 'oklch(var(--destructive-foreground))' },
+            border: 'oklch(var(--border))',
+            input: 'oklch(var(--input))',
+            ring: 'oklch(var(--ring))',
+            sidebar: {
+              DEFAULT: 'oklch(var(--sidebar))', foreground: 'oklch(var(--sidebar-foreground))',
+              primary: 'oklch(var(--sidebar-primary))', 'primary-foreground': 'oklch(var(--sidebar-primary-foreground))',
+              accent: 'oklch(var(--sidebar-accent))', 'accent-foreground': 'oklch(var(--sidebar-accent-foreground))',
+              border: 'oklch(var(--sidebar-border))', ring: 'oklch(var(--sidebar-ring))'
+            }
+          },
+          borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: 1 0 0; --foreground: 0.145 0 0;
+      --card: 1 0 0; --card-foreground: 0.145 0 0;
+      --primary: 0.545 0.175 149.214; --primary-foreground: 0.985 0 0;
+      --secondary: 0.97 0 0; --secondary-foreground: 0.205 0 0;
+      --muted: 0.97 0 0; --muted-foreground: 0.556 0 0;
+      --accent: 0.97 0 0; --accent-foreground: 0.205 0 0;
+      --destructive: 0.577 0.245 27.325; --destructive-foreground: 0.985 0 0;
+      --border: 0.922 0 0; --input: 0.922 0 0; --ring: 0.545 0.175 149.214;
+      --sidebar: 0.985 0 0; --sidebar-foreground: 0.145 0 0;
+      --sidebar-primary: 0.545 0.175 149.214; --sidebar-primary-foreground: 0.985 0 0;
+      --sidebar-accent: 0.97 0 0; --sidebar-accent-foreground: 0.205 0 0;
+      --sidebar-border: 0.922 0 0; --sidebar-ring: 0.545 0.175 149.214;
+      --radius: 0.625rem;
+    }
+    .dark {
+      --background: 0.145 0 0; --foreground: 0.985 0 0;
+      --card: 0.205 0 0; --card-foreground: 0.985 0 0;
+      --primary: 0.627 0.194 149.214; --primary-foreground: 0.145 0 0;
+      --secondary: 0.269 0 0; --secondary-foreground: 0.985 0 0;
+      --muted: 0.269 0 0; --muted-foreground: 0.708 0 0;
+      --accent: 0.269 0 0; --accent-foreground: 0.985 0 0;
+      --destructive: 0.577 0.245 27.325; --destructive-foreground: 0.985 0 0;
+      --border: 1 0 0 / 10%; --input: 1 0 0 / 10%; --ring: 0.627 0.194 149.214;
+      --sidebar: 0.205 0 0; --sidebar-foreground: 0.985 0 0;
+      --sidebar-primary: 0.627 0.194 149.214; --sidebar-primary-foreground: 0.145 0 0;
+      --sidebar-accent: 0.269 0 0; --sidebar-accent-foreground: 0.985 0 0;
+      --sidebar-border: 1 0 0 / 10%; --sidebar-ring: 0.627 0.194 149.214;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: oklch(var(--background)); color: oklch(var(--foreground));
+    }
+  </style>
+</head>
+<body>
+  <div class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="hidden md:flex w-64 shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex-col">
+      <div class="flex items-center gap-2 h-16 px-5 border-b border-sidebar-border">
+        <div class="h-8 w-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
+          <svg class="h-4.5 w-4.5 text-sidebar-primary-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+        </div>
+        <span class="font-semibold">Meridian AP</span>
+      </div>
+      <nav class="flex-1 px-3 py-4 space-y-1">
+        <a href="mockup-approver-queue.html" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium bg-sidebar-accent text-sidebar-accent-foreground">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          My Approvals
+          <span id="badge-approvals" class="ml-auto inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs h-5 w-5">5</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          Exceptions to review
+          <span id="badge-exceptions" class="ml-auto inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs h-5 w-5">2</span>
+        </a>
+        <a href="mockup-audit-log.html" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+          Audit Trail
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          History
+        </a>
+      </nav>
+      <div id="signout-item" class="hidden p-3 border-t border-sidebar-border">
+        <a href="#" onclick="signOut(); return false;" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Sign out
+        </a>
+      </div>
+    </aside>
+
+    <main class="flex-1 overflow-auto">
+      <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:px-8">
+        <div class="flex items-center gap-3">
+          <button onclick="document.getElementById('sidebar').classList.toggle('hidden')" class="md:hidden inline-flex items-center justify-center rounded-md h-9 w-9 hover:bg-accent">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <h1 class="text-lg font-semibold">My Approvals</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleDarkMode()" class="inline-flex items-center justify-center rounded-md h-9 w-9 hover:bg-accent hover:text-accent-foreground transition-colors">
+            <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <div class="relative">
+            <button id="role-trigger" onclick="toggleRoleMenu()" class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-md hover:bg-accent transition-colors">
+              <div id="identity-avatar" class="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-xs font-medium text-white shrink-0">DK</div>
+              <div class="hidden sm:block text-sm text-left">
+                <p id="identity-name" class="font-medium leading-tight">David Kim</p>
+                <p id="identity-subtitle" class="text-xs text-muted-foreground leading-tight">Finance Director · DOA Level 2 ($50K–$500K)</p>
+              </div>
+              <svg class="h-4 w-4 text-muted-foreground hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="role-menu" class="hidden absolute right-0 top-full mt-2 z-50 w-72 max-h-[26rem] overflow-y-auto rounded-md border border-border bg-background p-1 shadow-md">
+              <p class="px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground">Viewing as (demo switcher)</p>
+              <p class="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">Vendor</p>
+              <button data-role="vendor" onclick="setRole('vendor')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-blue-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">MS</div>
+                <div class="text-left"><p class="font-medium leading-tight">Maria Santos</p><p class="text-xs text-muted-foreground leading-tight">Vendor · Apex Industrial Supply</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <div class="h-px my-1 bg-border"></div>
+              <p class="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">AP Staff</p>
+              <button data-role="apstaff" onclick="setRole('apstaff')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-orange-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">ER</div>
+                <div class="text-left"><p class="font-medium leading-tight">Elena Rodriguez</p><p class="text-xs text-muted-foreground leading-tight">AP Clerk · 3-way match &amp; exceptions</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <div class="h-px my-1 bg-border"></div>
+              <p class="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">Approvers</p>
+              <button data-role="doa1" onclick="setRole('doa1')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-teal-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">JW</div>
+                <div class="text-left"><p class="font-medium leading-tight">James Wilson</p><p class="text-xs text-muted-foreground leading-tight">Dept. Head · DOA Level 1 (&lt;$50K)</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button data-role="doa2" onclick="setRole('doa2')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-purple-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">DK</div>
+                <div class="text-left"><p class="font-medium leading-tight">David Kim</p><p class="text-xs text-muted-foreground leading-tight">Finance Director · DOA Level 2 ($50K–$500K)</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <button data-role="doa3" onclick="setRole('doa3')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-pink-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">PS</div>
+                <div class="text-left"><p class="font-medium leading-tight">Priya Sharma</p><p class="text-xs text-muted-foreground leading-tight">CFO · DOA Level 3 (&gt;$500K)</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+              <div class="h-px my-1 bg-border"></div>
+              <p class="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">Auditor</p>
+              <button data-role="auditor" onclick="setRole('auditor')" class="role-option relative flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                <div class="h-6 w-6 rounded-full bg-gray-500 flex items-center justify-center text-[10px] font-medium text-white shrink-0">NW</div>
+                <div class="text-left"><p class="font-medium leading-tight">Noah Williams</p><p class="text-xs text-muted-foreground leading-tight">Auditor · Read-only audit log</p></div>
+                <svg class="role-check hidden h-4 w-4 ml-auto text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-4 md:p-8 space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-6">
+            <p class="text-sm text-muted-foreground">Awaiting my approval</p>
+            <p id="stat-awaiting" class="text-3xl font-bold mt-1">5</p>
+          </div>
+          <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-6">
+            <p class="text-sm text-muted-foreground">Exceptions to review</p>
+            <p id="stat-exceptions" class="text-3xl font-bold mt-1 text-orange-600">2</p>
+          </div>
+          <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-6">
+            <p class="text-sm text-muted-foreground">Approved (30d)</p>
+            <p id="stat-approved" class="text-3xl font-bold mt-1">61</p>
+          </div>
+          <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm p-6">
+            <p class="text-sm text-muted-foreground">Avg turnaround</p>
+            <p id="stat-turnaround" class="text-3xl font-bold mt-1">6.2h</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-border bg-card text-card-foreground shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-6 pb-4">
+            <div>
+              <h2 class="text-base font-semibold">Queue</h2>
+              <p id="queue-description" class="text-sm text-muted-foreground mt-1">Invoices at or below your DOA level that need a decision.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <svg class="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="search" oninput="renderQueue()" type="text" placeholder="Search vendor or invoice..." class="flex h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-y border-border bg-muted/50">
+                  <th class="h-12 px-6 text-left font-medium text-muted-foreground">Invoice</th>
+                  <th class="h-12 px-4 text-left font-medium text-muted-foreground">Vendor</th>
+                  <th class="h-12 px-4 text-left font-medium text-muted-foreground">PO #</th>
+                  <th class="h-12 px-4 text-left font-medium text-muted-foreground">Amount</th>
+                  <th class="h-12 px-4 text-left font-medium text-muted-foreground">Status</th>
+                  <th class="h-12 px-6 text-right font-medium text-muted-foreground">Action</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Decision modal -->
+  <div class="fixed inset-0 z-50 bg-black/80 hidden" id="modal-backdrop" onclick="closeModal()"></div>
+  <div class="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-background p-6 shadow-lg hidden" id="modal">
+    <div class="flex flex-col space-y-1.5 mb-4">
+      <h2 id="modal-title" class="text-lg font-semibold">Approve invoice</h2>
+      <p id="modal-subtitle" class="text-sm text-muted-foreground">—</p>
+    </div>
+    <div class="space-y-4">
+      <div id="modal-note" class="hidden rounded-md border border-orange-200 bg-orange-50 dark:bg-orange-900/10 dark:border-orange-900/40 p-3 text-sm text-orange-800 dark:text-orange-400">
+        Overriding clears this exception and moves the invoice into the approval chain. This action is recorded as its own audit event, separate from your eventual approve/reject decision.
+      </div>
+      <div id="modal-comment-field" class="space-y-2">
+        <label class="text-sm font-medium leading-none">Comment <span class="text-muted-foreground font-normal">(recorded in the audit trail)</span></label>
+        <textarea placeholder="Add a note for the record..." class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button id="modal-cancel-btn" class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors" onclick="closeModal()">Cancel</button>
+      <button id="modal-confirm-btn" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors" onclick="confirmDecision()">Confirm</button>
+    </div>
+    <button class="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100" onclick="closeModal()">
+      <svg width="15" height="15" viewBox="0 0 15 15"><path d="M12.854 2.854a.5.5 0 00-.708-.708L7.5 6.793 2.854 2.146a.5.5 0 10-.708.708L6.793 7.5l-4.647 4.646a.5.5 0 00.708.708L7.5 8.207l4.646 4.647a.5.5 0 00.708-.708L8.207 7.5l4.647-4.646z" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <div class="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3 shadow-lg" id="toast" style="display:none">
+    <svg class="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <p id="toast-text" class="text-sm font-medium">Decision recorded</p>
+  </div>
+
+  <script>
+    function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+
+    const ROLES = {
+      vendor: { kind: 'vendor', name: 'Maria Santos', subtitle: 'Apex Industrial Supply · Vendor', initials: 'MS', color: 'bg-blue-500', home: 'mockup-vendor-dashboard.html', validPages: ['mockup-vendor-dashboard.html', 'mockup-invoice-submit.html'] },
+      apstaff: { kind: 'staff', name: 'Elena Rodriguez', subtitle: 'AP Clerk · 3-way match & exceptions', initials: 'ER', color: 'bg-orange-500', home: 'mockup-approver-queue.html', validPages: ['mockup-approver-queue.html', 'mockup-audit-log.html'], allBands: true, stats: { approved: 118, turnaround: '1.8h' } },
+      doa1: { kind: 'approver', name: 'James Wilson', subtitle: 'Dept. Head · DOA Level 1 (<$50K)', initials: 'JW', color: 'bg-teal-500', home: 'mockup-approver-queue.html', validPages: ['mockup-approver-queue.html', 'mockup-audit-log.html'], min: 0, max: 50000, stats: { approved: 44, turnaround: '3.1h' } },
+      doa2: { kind: 'approver', name: 'David Kim', subtitle: 'Finance Director · DOA Level 2 ($50K–$500K)', initials: 'DK', color: 'bg-purple-500', home: 'mockup-approver-queue.html', validPages: ['mockup-approver-queue.html', 'mockup-audit-log.html'], min: 50000, max: 500000, stats: { approved: 61, turnaround: '6.2h' } },
+      doa3: { kind: 'approver', name: 'Priya Sharma', subtitle: 'CFO · DOA Level 3 (>$500K)', initials: 'PS', color: 'bg-pink-500', home: 'mockup-approver-queue.html', validPages: ['mockup-approver-queue.html', 'mockup-audit-log.html'], min: 500000, max: Infinity, stats: { approved: 12, turnaround: '11.4h' } },
+      auditor: { kind: 'auditor', name: 'Noah Williams', subtitle: 'Auditor · Read-only audit log', initials: 'NW', color: 'bg-gray-500', home: 'mockup-audit-log.html', validPages: ['mockup-audit-log.html'] },
+    };
+    const CURRENT_PAGE = 'mockup-approver-queue.html';
+    const DEFAULT_ROLE = 'doa2';
+
+    function getCurrentRole() {
+      const saved = localStorage.getItem('meridian_demo_role');
+      return (saved && ROLES[saved] && ROLES[saved].validPages.includes(CURRENT_PAGE)) ? saved : DEFAULT_ROLE;
+    }
+    function toggleRoleMenu() { document.getElementById('role-menu').classList.toggle('hidden'); }
+    function closeRoleMenu() { document.getElementById('role-menu').classList.add('hidden'); }
+    document.addEventListener('click', function (e) {
+      const menu = document.getElementById('role-menu');
+      const trigger = document.getElementById('role-trigger');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !trigger.contains(e.target)) closeRoleMenu();
+    });
+    function setRole(key) {
+      localStorage.setItem('meridian_demo_role', key);
+      const role = ROLES[key];
+      if (!role.validPages.includes(CURRENT_PAGE)) {
+        window.location.href = role.home;
+        return;
+      }
+      renderHeaderIdentity();
+      closeRoleMenu();
+      renderQueue();
+    }
+    function renderHeaderIdentity() {
+      const role = ROLES[getCurrentRole()];
+      document.getElementById('identity-avatar').className = `h-8 w-8 rounded-full ${role.color} flex items-center justify-center text-xs font-medium text-white shrink-0`;
+      document.getElementById('identity-avatar').textContent = role.initials;
+      document.getElementById('identity-name').textContent = role.name;
+      document.getElementById('identity-subtitle').textContent = role.subtitle;
+      document.querySelectorAll('.role-option').forEach(el => {
+        el.querySelector('.role-check')?.classList.toggle('hidden', el.dataset.role !== getCurrentRole());
+      });
+    }
+    function updateAuthUI() {
+      const requireAuth = localStorage.getItem('meridian_require_auth') === '1';
+      const item = document.getElementById('signout-item');
+      if (item) item.classList.toggle('hidden', !requireAuth);
+    }
+    function signOut() {
+      localStorage.removeItem('meridian_authenticated');
+      window.location.href = 'mockup-login.html';
+    }
+
+    function approverForAmount(amount) {
+      if (amount < 50000) return 'James Wilson (Dept. Head · DOA Level 1)';
+      if (amount < 500000) return 'David Kim (Finance Director · DOA Level 2)';
+      return 'Priya Sharma (CFO · DOA Level 3)';
+    }
+
+    const invoices = [
+      { inv: 'INV-10479', vendor: 'Apex Industrial Supply', po: 'PO-8790', amount: 88200.00, status: 'in_approval' },
+      { inv: 'INV-10471', vendor: 'Nordic Fastener Co.', po: 'PO-8730', amount: 132900.00, status: 'in_approval' },
+      { inv: 'INV-10468', vendor: 'Craft & Curl Supply', po: 'PO-8701', amount: 615000.00, status: 'exception', reason: 'Qty billed exceeds GR by 6.2%' },
+      { inv: 'INV-10460', vendor: 'Verdant Goods Ltd.', po: 'PO-8655', amount: 54300.00, status: 'in_approval' },
+      { inv: 'INV-10442', vendor: 'TrueNorth Components', po: 'PO-8544', amount: 41200.00, status: 'exception', reason: 'Unit price exceeds PO by 4.8%' },
+      { inv: 'INV-10438', vendor: 'GreenBite Packaging', po: 'PO-8501', amount: 18750.00, status: 'in_approval' },
+      { inv: 'INV-10430', vendor: 'Meridian Steelworks', po: 'PO-8460', amount: 742000.00, status: 'in_approval' },
+      { inv: 'INV-10421', vendor: 'Urban Thread Textiles', po: 'PO-8402', amount: 9600.00, status: 'in_approval' },
+    ];
+
+    function inBand(amount, role) {
+      if (role.allBands) return true;
+      return amount >= role.min && amount < role.max;
+    }
+
+    function renderQueue() {
+      const role = ROLES[getCurrentRole()];
+      const q = (document.getElementById('search')?.value || '').toLowerCase();
+      const rows = invoices.filter(r => inBand(r.amount, role) && (r.inv.toLowerCase().includes(q) || r.vendor.toLowerCase().includes(q)));
+
+      const tbody = document.getElementById('table-body');
+      const noneLabel = role.kind === 'staff' ? 'No invoices in the queue right now.' : `No invoices in ${role.name.split(' ')[0]}'s DOA band right now.`;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-10 text-center text-sm text-muted-foreground">${noneLabel}</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          const amountStr = '$' + r.amount.toLocaleString(undefined, { minimumFractionDigits: 2 });
+          const isException = r.status === 'exception';
+          const rowClass = isException
+            ? 'border-b border-border last:border-0 hover:bg-muted/50 transition-colors bg-orange-50/50 dark:bg-orange-900/10'
+            : 'border-b border-border last:border-0 hover:bg-muted/50 transition-colors';
+          const statusCell = isException
+            ? `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">Exception</span><p class="text-xs text-muted-foreground mt-1">${r.reason}</p>`
+            : `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">In approval</span>`;
+
+          let actionCell;
+          if (role.kind === 'staff') {
+            actionCell = isException
+              ? `<button onclick="openDecision('${r.inv}','${r.vendor}','${amountStr}','escalate',${r.amount})" class="inline-flex items-center rounded-md border border-orange-300 dark:border-orange-900/50 text-orange-700 dark:text-orange-400 px-3 py-1.5 text-xs font-medium hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">Escalate</button>`
+              : `<button onclick="openDecision('${r.inv}','${r.vendor}','${amountStr}','view',${r.amount})" class="text-primary hover:underline text-sm font-medium">View</button>`;
+          } else {
+            actionCell = isException
+              ? `<button onclick="openDecision('${r.inv}','${r.vendor}','${amountStr}','override',${r.amount})" class="inline-flex items-center rounded-md bg-orange-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-orange-600/90 transition-colors">Override</button>`
+              : `<button onclick="openDecision('${r.inv}','${r.vendor}','${amountStr}','approve',${r.amount})" class="inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors">Approve</button>
+                 <button onclick="openDecision('${r.inv}','${r.vendor}','${amountStr}','reject',${r.amount})" class="inline-flex items-center rounded-md border border-input px-3 py-1.5 text-xs font-medium hover:bg-accent transition-colors">Reject</button>`;
+          }
+
+          return `
+            <tr class="${rowClass}">
+              <td class="px-6 py-4 font-medium">${r.inv}</td>
+              <td class="px-4 py-4">${r.vendor}</td>
+              <td class="px-4 py-4 text-muted-foreground">${r.po}</td>
+              <td class="px-4 py-4">${amountStr}</td>
+              <td class="px-4 py-4">${statusCell}</td>
+              <td class="px-6 py-4 text-right space-x-2">${actionCell}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const bandInvoices = invoices.filter(r => inBand(r.amount, role));
+      const awaiting = bandInvoices.filter(r => r.status === 'in_approval').length;
+      const exceptions = bandInvoices.filter(r => r.status === 'exception').length;
+      document.getElementById('stat-awaiting').textContent = awaiting;
+      document.getElementById('stat-exceptions').textContent = exceptions;
+      document.getElementById('stat-approved').textContent = role.stats.approved;
+      document.getElementById('stat-turnaround').textContent = role.stats.turnaround;
+      document.getElementById('badge-approvals').textContent = awaiting;
+      document.getElementById('badge-exceptions').textContent = exceptions;
+
+      if (role.kind === 'staff') {
+        document.getElementById('queue-description').textContent =
+          'All invoices across every DOA band — monitor 3-way match results and escalate exceptions to the responsible approver.';
+      } else {
+        const maxLabel = role.max === Infinity ? '' : ` and under $${role.max.toLocaleString()}`;
+        document.getElementById('queue-description').textContent =
+          `Invoices in your DOA band (from $${role.min.toLocaleString()}${maxLabel}) that need a decision.`;
+      }
+    }
+
+    let currentAction = null;
+
+    function openDecision(inv, vendor, amount, action, rawAmount) {
+      currentAction = action;
+      const titles = {
+        approve: 'Approve invoice', reject: 'Reject invoice', override: 'Override exception',
+        escalate: 'Escalate exception', view: 'Invoice detail',
+      };
+      const btnStyles = {
+        approve: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        reject: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        override: 'bg-orange-600 text-white hover:bg-orange-600/90',
+        escalate: 'bg-orange-600 text-white hover:bg-orange-600/90',
+      };
+      document.getElementById('modal-title').textContent = titles[action];
+      document.getElementById('modal-subtitle').textContent = `${inv} · ${vendor} · ${amount}`;
+
+      const note = document.getElementById('modal-note');
+      if (action === 'override') {
+        note.textContent = 'Overriding clears this exception and moves the invoice into the approval chain. This action is recorded as its own audit event, separate from your eventual approve/reject decision.';
+        note.classList.remove('hidden');
+      } else if (action === 'escalate') {
+        note.textContent = `Escalating notifies ${approverForAmount(rawAmount)}, who holds the DOA authority for this amount. It does not clear the exception yourself — only the assigned approver can do that.`;
+        note.classList.remove('hidden');
+      } else {
+        note.classList.add('hidden');
+      }
+
+      const commentField = document.getElementById('modal-comment-field');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      const cancelBtn = document.getElementById('modal-cancel-btn');
+      if (action === 'view') {
+        commentField.classList.add('hidden');
+        confirmBtn.classList.add('hidden');
+        cancelBtn.textContent = 'Close';
+      } else {
+        commentField.classList.remove('hidden');
+        confirmBtn.classList.remove('hidden');
+        cancelBtn.textContent = 'Cancel';
+        confirmBtn.textContent = titles[action];
+        confirmBtn.className = 'inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors ' + btnStyles[action];
+      }
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal').classList.add('hidden');
+    }
+
+    function confirmDecision() {
+      closeModal();
+      const messages = {
+        approve: 'Invoice approved — audit event recorded',
+        reject: 'Invoice rejected — audit event recorded',
+        override: 'Exception overridden — invoice moved to approval chain',
+        escalate: 'Exception escalated to the responsible DOA approver',
+      };
+      document.getElementById('toast-text').textContent = messages[currentAction] || 'Decision recorded';
+      const t = document.getElementById('toast');
+      t.style.display = 'flex';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    renderHeaderIdentity();
+    updateAuthUI();
+    renderQueue();
+  </script>
+</body>
+</html>
