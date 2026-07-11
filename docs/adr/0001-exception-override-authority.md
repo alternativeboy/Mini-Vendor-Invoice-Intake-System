@@ -1,0 +1,5 @@
+# Exception override authority sits with the DOA-level approver, not a separate role
+
+A 3-Way Match Exception needs to be cleared before an Invoice can enter the Approval Chain. We decided the same Approver who holds the DOA Level required for that invoice's amount performs the Override — there is no separate exception-handling role (e.g. an AP Manager) reviewing mismatches before handoff.
+
+This trades away segregation-of-duties: in a real AP org, the person who overrides a quantity/price mismatch and the person who signs off on payment are often required to be different people, precisely to prevent one approver from waving through both the discrepancy and the payment. We chose the simpler model for scope — this is a portfolio project, not a system running real vendor payments — but it's the kind of choice an auditor-minded reader would flag, so it's worth being explicit that it was a deliberate scope cut, not an oversight. The Override is still recorded as its own Audit Event, distinct from the approve/reject decision, so the trail at least shows both actions were taken (even if by the same actor).
