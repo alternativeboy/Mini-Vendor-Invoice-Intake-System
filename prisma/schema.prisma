@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Vendor — an external party that supplies goods/services and submits
+// Invoices against a Purchase Order. See CONTEXT.md for the full glossary.
+model Vendor {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  company   String
+  createdAt DateTime @default(now())
+
+  @@map("vendors")
+}
