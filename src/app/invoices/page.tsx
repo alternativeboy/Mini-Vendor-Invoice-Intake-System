@@ -106,6 +106,11 @@ export default async function InvoicesPage() {
                         >
                           {STATUS_LABELS[invoice.status]}
                         </span>
+                        {invoice.status === "exception" && invoice.exceptionReason && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {invoice.exceptionReason}
+                          </p>
+                        )}
                       </td>
                     </tr>
                   ))}

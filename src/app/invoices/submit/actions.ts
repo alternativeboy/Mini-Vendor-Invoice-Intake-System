@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { appendAuditEvent, withSerializableRetry } from "@/lib/audit-events";
 import { invoiceSubmissionSchema } from "@/lib/invoice-submission-schema";
 import { prisma } from "@/lib/prisma";
+import { matchInvoice } from "@/lib/three-way-match";
 import { getVendorByEmail } from "@/lib/vendors";
 
 export interface SubmitInvoiceState {
@@ -45,6 +46,7 @@ export async function submitInvoiceAction(
 
   const purchaseOrder = await prisma.purchaseOrder.findUnique({
     where: { id: purchaseOrderId },
+    include: { goodsReceipt: true },
   });
   if (!purchaseOrder) {
     return { error: "That purchase order no longer exists." };
@@ -52,10 +54,10 @@ export async function submitInvoiceAction(
 
   const pdfBytes = Buffer.from(await pdf.arrayBuffer());
 
-  // Creating the Invoice and recording its first Audit Event must be
-  // all-or-nothing — a process crash between two independent writes would
-  // otherwise leave an Invoice with no audit trail, undermining the whole
-  // point of the Hash Chain (see CONTEXT.md).
+  // Creating the Invoice and recording its Audit Events must be
+  // all-or-nothing — a process crash mid-way would otherwise leave an
+  // Invoice with a partial audit trail, undermining the whole point of the
+  // Hash Chain (see CONTEXT.md).
   await withSerializableRetry(async (tx) => {
     const invoice = await tx.invoice.create({
       data: {
@@ -83,6 +85,34 @@ export async function submitInvoiceAction(
         quantityBilled: invoice.quantityBilled,
         unitPriceBilledCents: invoice.unitPriceBilledCents,
       },
+    });
+
+    // 3-Way Match (ticket #3): runs synchronously on submission, comparing
+    // the Invoice against the PO (price) and the Goods Receipt (quantity).
+    // A PO with no Goods Receipt yet can't be 3-way matched at all — that's
+    // a distinct case from "0 units received", which would otherwise read
+    // as a full quantity exception rather than "nothing to match against".
+    const match = purchaseOrder.goodsReceipt
+      ? matchInvoice({
+          quantityBilled: invoice.quantityBilled,
+          unitPriceBilledCents: invoice.unitPriceBilledCents,
+          quantityReceived: purchaseOrder.goodsReceipt.quantityReceived,
+          unitPriceOrderedCents: purchaseOrder.unitPriceCents,
+        })
+      : { outcome: "exception" as const, reason: "No goods receipt on file yet for this PO" };
+
+    const matchedInvoice = await tx.invoice.update({
+      where: { id: invoice.id },
+      data: { status: match.outcome, exceptionReason: match.reason },
+    });
+
+    await appendAuditEvent(tx, {
+      eventType: match.outcome,
+      actor: "system:3-way-match",
+      entityType: "invoice",
+      entityId: invoice.id,
+      before: { status: invoice.status },
+      after: { status: matchedInvoice.status, reason: matchedInvoice.exceptionReason },
     });
   });
 
