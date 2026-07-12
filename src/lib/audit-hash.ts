@@ -16,8 +16,17 @@ export interface AuditEventPayload {
  * otherwise recomputing a hash from a value just read out of the DB would
  * never match the hash computed at write time. Deep-sorts object keys;
  * array order is left alone since it's semantically meaningful.
+ *
+ * A Date can only ever appear as a live object at write time — jsonb has no
+ * date type, so reading a payload back out of the DB always yields a string.
+ * Canonicalizing Date to its ISO string keeps both forms of "the same value"
+ * hashing identically; without this, `Object.keys(new Date())` is `[]` and a
+ * Date would silently canonicalize to `{}`.
  */
 function canonicalize(value: unknown): unknown {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
   if (Array.isArray(value)) {
     return value.map(canonicalize);
   }

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { recordAuditEvent } from "@/lib/audit-events";
+import { appendAuditEvent, withSerializableRetry } from "@/lib/audit-events";
 import { invoiceSubmissionSchema } from "@/lib/invoice-submission-schema";
 import { prisma } from "@/lib/prisma";
 import { getVendorByEmail } from "@/lib/vendors";
@@ -52,32 +52,38 @@ export async function submitInvoiceAction(
 
   const pdfBytes = Buffer.from(await pdf.arrayBuffer());
 
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      vendorId: vendor.id,
-      purchaseOrderId,
-      quantityBilled,
-      unitPriceBilledCents,
-      pdfFilename: pdf.name,
-      pdfData: pdfBytes,
-      status: "submitted",
-    },
-  });
+  // Creating the Invoice and recording its first Audit Event must be
+  // all-or-nothing — a process crash between two independent writes would
+  // otherwise leave an Invoice with no audit trail, undermining the whole
+  // point of the Hash Chain (see CONTEXT.md).
+  await withSerializableRetry(async (tx) => {
+    const invoice = await tx.invoice.create({
+      data: {
+        invoiceNumber,
+        vendorId: vendor.id,
+        purchaseOrderId,
+        quantityBilled,
+        unitPriceBilledCents,
+        pdfFilename: pdf.name,
+        pdfData: pdfBytes,
+        status: "submitted",
+      },
+    });
 
-  await recordAuditEvent({
-    eventType: "submitted",
-    actor: `vendor:${vendor.email}`,
-    entityType: "invoice",
-    entityId: invoice.id,
-    before: null,
-    after: {
-      status: "submitted",
-      invoiceNumber,
-      purchaseOrderId,
-      quantityBilled,
-      unitPriceBilledCents,
-    },
+    await appendAuditEvent(tx, {
+      eventType: "submitted",
+      actor: `vendor:${vendor.email}`,
+      entityType: "invoice",
+      entityId: invoice.id,
+      before: null,
+      after: {
+        status: invoice.status,
+        invoiceNumber: invoice.invoiceNumber,
+        purchaseOrderId: invoice.purchaseOrderId,
+        quantityBilled: invoice.quantityBilled,
+        unitPriceBilledCents: invoice.unitPriceBilledCents,
+      },
+    });
   });
 
   redirect("/invoices");
