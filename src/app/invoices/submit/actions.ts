@@ -1,12 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { appendAuditEvent, withSerializableRetry } from "@/lib/audit-events";
+import { getCurrentViewer } from "@/lib/current-viewer";
 import { invoiceSubmissionSchema } from "@/lib/invoice-submission-schema";
 import { prisma } from "@/lib/prisma";
 import { matchInvoice } from "@/lib/three-way-match";
-import { getVendorByEmail } from "@/lib/vendors";
 
 export interface SubmitInvoiceState {
   error?: string;
@@ -16,9 +15,9 @@ export async function submitInvoiceAction(
   _prevState: SubmitInvoiceState,
   formData: FormData,
 ): Promise<SubmitInvoiceState> {
-  const session = await auth();
-  if (!session?.user?.email) {
-    return { error: "You must be signed in to submit an invoice." };
+  const viewer = await getCurrentViewer();
+  if (viewer?.role !== "vendor") {
+    return { error: "You must be signed in as a Vendor to submit an invoice." };
   }
 
   const unitPriceDollars = Number(formData.get("unitPrice"));
@@ -34,11 +33,6 @@ export async function submitInvoiceAction(
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid submission" };
-  }
-
-  const vendor = await getVendorByEmail(session.user.email);
-  if (!vendor) {
-    return { error: "Vendor account not found." };
   }
 
   const { purchaseOrderId, invoiceNumber, quantityBilled, unitPriceBilledCents, pdf } =
@@ -62,7 +56,7 @@ export async function submitInvoiceAction(
     const invoice = await tx.invoice.create({
       data: {
         invoiceNumber,
-        vendorId: vendor.id,
+        vendorId: viewer.vendorId,
         purchaseOrderId,
         quantityBilled,
         unitPriceBilledCents,
@@ -74,7 +68,7 @@ export async function submitInvoiceAction(
 
     await appendAuditEvent(tx, {
       eventType: "submitted",
-      actor: `vendor:${vendor.email}`,
+      actor: `vendor:${viewer.email}`,
       entityType: "invoice",
       entityId: invoice.id,
       before: null,

@@ -1,47 +1,70 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.145 0 0);
-  --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.145 0 0);
-  --color-primary: oklch(0.545 0.175 149.214);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.97 0 0);
-  --color-secondary-foreground: oklch(0.205 0 0);
-  --color-muted: oklch(0.97 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
-  --color-accent: oklch(0.97 0 0);
-  --color-accent-foreground: oklch(0.205 0 0);
-  --color-destructive: oklch(0.577 0.245 27.325);
-  --color-destructive-foreground: oklch(0.985 0 0);
-  --color-border: oklch(0.922 0 0);
-  --color-input: oklch(0.922 0 0);
-  --color-ring: oklch(0.545 0.175 149.214);
-  --radius-lg: 0.625rem;
-  --radius-md: calc(0.625rem - 2px);
-  --radius-sm: calc(0.625rem - 4px);
+  /* Brand palette, from designs/Meridian AP.html (the "sunsu" prototype) */
+  --color-brand-coral: #ec6a63;
+  --color-brand-cream: #fffcfa;
+  --color-brand-ink: #2b292a;
+  --color-brand-blue: #34ade0;
+  --color-brand-green: #86c440;
+  --color-brand-yellow: #fbc02d;
+  --color-brand-pink: #e8258a;
+
+  --color-background: var(--color-brand-cream);
+  --color-foreground: var(--color-brand-ink);
+  --color-card: #ffffff;
+  --color-card-foreground: var(--color-brand-ink);
+  --color-primary: var(--color-brand-coral);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f6ece9;
+  --color-secondary-foreground: var(--color-brand-ink);
+  --color-muted: #f6ece9;
+  --color-muted-foreground: #8a7d79;
+  --color-accent: #fbe4e1;
+  --color-accent-foreground: var(--color-brand-ink);
+  --color-destructive: var(--color-brand-coral);
+  --color-destructive-foreground: #ffffff;
+  --color-border: #f0e0db;
+  --color-input: #f0e0db;
+  --color-ring: var(--color-brand-coral);
+
+  --font-display: "Fredoka", ui-sans-serif, sans-serif;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-lg: 1rem;
+  --radius-md: calc(1rem - 4px);
+  --radius-sm: calc(1rem - 6px);
 }
 
 :root.dark {
-  --color-background: oklch(0.145 0 0);
-  --color-foreground: oklch(0.985 0 0);
-  --color-card: oklch(0.205 0 0);
-  --color-card-foreground: oklch(0.985 0 0);
-  --color-primary: oklch(0.627 0.194 149.214);
-  --color-primary-foreground: oklch(0.145 0 0);
-  --color-secondary: oklch(0.269 0 0);
-  --color-secondary-foreground: oklch(0.985 0 0);
-  --color-muted: oklch(0.269 0 0);
-  --color-muted-foreground: oklch(0.708 0 0);
-  --color-accent: oklch(0.269 0 0);
-  --color-accent-foreground: oklch(0.985 0 0);
-  --color-border: oklch(1 0 0 / 10%);
-  --color-input: oklch(1 0 0 / 10%);
-  --color-ring: oklch(0.627 0.194 149.214);
+  --color-background: #241f1e;
+  --color-foreground: #fbe4e1;
+  --color-card: #2f2725;
+  --color-card-foreground: #fbe4e1;
+  --color-primary: var(--color-brand-coral);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #3a2f2c;
+  --color-secondary-foreground: #fbe4e1;
+  --color-muted: #3a2f2c;
+  --color-muted-foreground: #c2a9a3;
+  --color-accent: #45312e;
+  --color-accent-foreground: #fbe4e1;
+  --color-destructive: var(--color-brand-coral);
+  --color-destructive-foreground: #ffffff;
+  --color-border: #45312e;
+  --color-input: #45312e;
+  --color-ring: var(--color-brand-coral);
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
 }

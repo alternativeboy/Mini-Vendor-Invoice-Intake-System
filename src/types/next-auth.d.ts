@@ -1,6 +1,6 @@
 import type { DefaultSession } from "@auth/core/types";
 
-export type AppRole = "vendor" | "approver";
+export type AppRole = "vendor" | "approver" | "ap-clerk" | "auditor";
 
 declare module "@auth/core/types" {
   interface User {

@@ -14,8 +14,22 @@ async function login(page: import("@playwright/test").Page, email: string) {
 }
 
 async function signOut(page: import("@playwright/test").Page) {
+  await page.getByTestId("user-menu-trigger").click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  // Falls back to demo mode (Vendor) rather than /login — see
+  // docs/adr/0005-demo-bypass-mode.md.
+  await expect(page).toHaveURL(/\/invoices$/);
+  // The redirect can land client-side slightly before the same response's
+  // trailing Set-Cookie (clearing the session) is fully applied by the
+  // browser — poll the actual cookie state (networkidle isn't reliable here,
+  // since Next dev's HMR socket keeps the network "busy") so a subsequent
+  // sign-in isn't racing a session cookie that hasn't cleared yet.
+  await expect
+    .poll(async () => {
+      const cookies = await page.context().cookies();
+      return cookies.some((cookie) => cookie.name === "authjs.session-token");
+    })
+    .toBe(false);
 }
 
 async function submitInvoice(
