@@ -114,6 +114,26 @@ export async function submitInvoiceAction(
       before: { status: invoice.status },
       after: { status: matchedInvoice.status, reason: matchedInvoice.exceptionReason },
     });
+
+    // A matched Invoice enters the Approval Chain automatically (ticket #4;
+    // PROJECT_BRIEF.md: "every invoice that passes the 3-way match... enters
+    // the approval chain"). An exception only reaches in_approval later, via
+    // an Approver's Override.
+    if (match.outcome === "matched") {
+      const enteredApproval = await tx.invoice.update({
+        where: { id: invoice.id },
+        data: { status: "in_approval" },
+      });
+
+      await appendAuditEvent(tx, {
+        eventType: "in_approval",
+        actor: "system:approval-routing",
+        entityType: "invoice",
+        entityId: invoice.id,
+        before: { status: matchedInvoice.status },
+        after: { status: enteredApproval.status },
+      });
+    }
   });
 
   redirect("/invoices");

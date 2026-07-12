@@ -2,8 +2,8 @@ import NextAuth from "next-auth";
 import type { Provider } from "next-auth/providers";
 import Credentials from "next-auth/providers/credentials";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
+import { resolveAccountByEmail } from "@/lib/account-lookup";
 import { isDevLoginEnabled, isEntraConfigured } from "@/lib/auth-providers";
-import { getVendorByEmail } from "@/lib/vendors";
 import { LOGIN_PATH } from "@/lib/routes";
 
 const providers: Provider[] = [];
@@ -18,24 +18,33 @@ if (isEntraConfigured()) {
   );
 }
 
-// Dev-only: log in as any seeded Vendor by email, no password. Lets ticket #1
-// prove out the auth-gated portal before a real Entra ID app is registered.
+// Dev-only: log in as any seeded Vendor or Approver by email, no password.
+// Lets ticket #1 (and now #4) prove out the auth-gated portal before a real
+// Entra ID app is registered.
 if (isDevLoginEnabled()) {
   providers.push(
     Credentials({
       id: "dev-login",
-      name: "Dev vendor login (no password)",
+      name: "Dev login (no password)",
       credentials: {
-        email: { label: "Vendor email", type: "email" },
+        email: { label: "Email", type: "email" },
       },
       async authorize(credentials) {
         const email = credentials?.email;
         if (typeof email !== "string") return null;
 
-        const vendor = await getVendorByEmail(email);
-        if (!vendor) return null;
+        const account = await resolveAccountByEmail(email);
+        if (!account) return null;
 
-        return { id: vendor.id, email: vendor.email, name: vendor.name };
+        return account.role === "approver"
+          ? {
+              id: account.id,
+              email: account.email,
+              name: account.name,
+              role: "approver",
+              doaLevel: account.doaLevel,
+            }
+          : { id: account.id, email: account.email, name: account.name, role: "vendor" };
       },
     }),
   );
@@ -48,4 +57,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   session: { strategy: "jwt" },
   trustHost: true,
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+        token.doaLevel = user.doaLevel;
+      }
+      return token;
+    },
+    session({ session, token }) {
+      if (token.role) {
+        session.user.role = token.role;
+      }
+      session.user.doaLevel = token.doaLevel;
+      return session;
+    },
+  },
 });

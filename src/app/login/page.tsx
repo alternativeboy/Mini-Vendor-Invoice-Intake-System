@@ -1,6 +1,13 @@
 import { signIn } from "@/auth";
+import { resolveAccountByEmail } from "@/lib/account-lookup";
 import { isDevLoginEnabled, isEntraConfigured } from "@/lib/auth-providers";
-import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/routes";
+import { homePathForRole, VENDOR_HOME_PATH } from "@/lib/routes";
+
+async function resolveRoleForEmail(email: unknown): Promise<"vendor" | "approver" | undefined> {
+  if (typeof email !== "string") return undefined;
+  const account = await resolveAccountByEmail(email);
+  return account?.role;
+}
 
 export default function LoginPage() {
   const devLoginEnabled = isDevLoginEnabled();
@@ -22,7 +29,7 @@ export default function LoginPage() {
             <form
               action={async () => {
                 "use server";
-                await signIn("microsoft-entra-id", { redirectTo: DEFAULT_AUTHENTICATED_PATH });
+                await signIn("microsoft-entra-id", { redirectTo: VENDOR_HOME_PATH });
               }}
             >
               <button
@@ -38,16 +45,18 @@ export default function LoginPage() {
             <form
               action={async (formData: FormData) => {
                 "use server";
+                const email = formData.get("email");
+                const role = await resolveRoleForEmail(email);
                 await signIn("dev-login", {
-                  email: formData.get("email"),
-                  redirectTo: DEFAULT_AUTHENTICATED_PATH,
+                  email,
+                  redirectTo: homePathForRole(role),
                 });
               }}
               className="space-y-3"
             >
               <div className="space-y-2">
                 <label htmlFor="email" className="text-sm font-medium leading-none">
-                  Vendor email (dev login)
+                  Email (dev login)
                 </label>
                 <input
                   id="email"
@@ -65,7 +74,7 @@ export default function LoginPage() {
                 Continue
               </button>
               <p className="text-xs text-muted-foreground text-center">
-                Dev-only login — no password, disabled in production.
+                Dev-only login — Vendor or Approver email, no password. Disabled in production.
               </p>
             </form>
           )}

@@ -27,7 +27,7 @@ _Avoid_: Reconciliation (too broad — 3-Way Match is this specific PO/GR/Invoic
 The 3-Way Match outcome when quantity or price differences exceed the configured tolerance. An Exception blocks entry to the Approval Chain until it is Overridden. Distinct from Rejected — Exception is a match-engine result; Rejected is an approval-chain decision.
 
 **Override**:
-The act of clearing an Exception so the Invoice can proceed into the Approval Chain despite the mismatch. Only the Approver holding the DOA Level required for that invoice's amount can Override — no other Role can clear an Exception directly (see Escalation). Recorded as its own Audit Event (distinct from the eventual approve/reject decision).
+The act of clearing an Exception so the Invoice can proceed into the Approval Chain despite the mismatch. Only an Approver — never a separate Role (see Escalation) — can Override, and only one whose DOA Level is at or above the level required for that invoice's amount (same queue-scope rule as Approver). Recorded as its own Audit Event (distinct from the eventual approve/reject decision).
 
 **Escalation**:
 The act of an AP Clerk flagging an Exception to the Approver holding the DOA Level required for that invoice's amount. Escalation does not clear the Exception and does not change Invoice Status — it only routes attention to whoever has the authority to Override. Recorded as its own Audit Event.

@@ -6,7 +6,7 @@ const SAMPLE_PDF = path.join(__dirname, "fixtures", "sample-invoice.pdf");
 
 async function loginAsVendor(page: import("@playwright/test").Page) {
   await page.goto("/login");
-  await page.getByLabel("Vendor email (dev login)").fill(SEEDED_VENDOR_EMAIL);
+  await page.getByLabel("Email (dev login)").fill(SEEDED_VENDOR_EMAIL);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/invoices$/);
 }
@@ -36,9 +36,10 @@ test("a vendor can submit an invoice against a seeded PO and see it recorded", a
   await expect(page).toHaveURL(/\/invoices$/);
   const row = page.getByRole("row", { name: new RegExp(invoiceNumber) });
   await expect(row).toBeVisible();
-  // 500 billed vs 480 received on the GR is a 4.2% difference, within the
-  // 5% match tolerance, so this settles as Matched (3-Way Match, ticket #3).
-  await expect(row.getByText("Matched")).toBeVisible();
+  // 500 billed vs 480 received on the GR is a 4.2% difference, within the 5%
+  // match tolerance, so this settles as Matched then immediately enters the
+  // Approval Chain (ticket #4), landing on "In approval".
+  await expect(row.getByText("In approval")).toBeVisible();
   await expect(row.getByText("PO-8821")).toBeVisible();
   await expect(row.getByText("$12,450.00")).toBeVisible();
 
@@ -48,6 +49,7 @@ test("a vendor can submit an invoice against a seeded PO and see it recorded", a
   await expect(auditRow).toBeVisible();
   await expect(auditRow.getByText(SEEDED_VENDOR_EMAIL)).toBeVisible();
   await expect(page.getByRole("row", { name: /matched/ }).first()).toBeVisible();
+  await expect(page.getByRole("row", { name: /in_approval/ }).first()).toBeVisible();
 });
 
 test("an invoice billed well outside tolerance is flagged as an exception with a reason", async ({

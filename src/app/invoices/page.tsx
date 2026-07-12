@@ -1,30 +1,11 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { VendorHeader } from "@/components/vendor-header";
+import { AppHeader } from "@/components/app-header";
+import { VENDOR_NAV_ITEMS } from "@/components/vendor-nav-items";
+import { invoiceAmountCents } from "@/lib/doa-rules";
 import { listVendorInvoices } from "@/lib/invoices";
+import { STATUS_LABELS, STATUS_STYLES, formatCents } from "@/lib/invoice-status";
 import { getVendorByEmail } from "@/lib/vendors";
-
-const STATUS_STYLES: Record<string, string> = {
-  submitted: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300",
-  matched: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  in_approval: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  exception: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
-  approved: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  submitted: "Submitted",
-  matched: "Matched",
-  in_approval: "In approval",
-  exception: "Exception",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-function formatCents(cents: number): string {
-  return `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-}
 
 export default async function InvoicesPage() {
   const session = await auth();
@@ -33,7 +14,7 @@ export default async function InvoicesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <VendorHeader title="My Invoices" vendorName={session?.user?.name} />
+      <AppHeader title="My Invoices" userName={session?.user?.name} navItems={VENDOR_NAV_ITEMS} />
 
       <main className="p-4 md:p-8 space-y-6">
         {invoices.length === 0 ? (
@@ -90,9 +71,7 @@ export default async function InvoicesPage() {
                       <td className="px-4 py-4 text-muted-foreground">
                         {invoice.purchaseOrder.poNumber}
                       </td>
-                      <td className="px-4 py-4">
-                        {formatCents(invoice.quantityBilled * invoice.unitPriceBilledCents)}
-                      </td>
+                      <td className="px-4 py-4">{formatCents(invoiceAmountCents(invoice))}</td>
                       <td className="px-4 py-4 text-muted-foreground">
                         {invoice.submittedAt.toLocaleDateString(undefined, {
                           year: "numeric",
