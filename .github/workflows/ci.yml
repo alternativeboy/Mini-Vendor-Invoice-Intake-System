@@ -5,6 +5,14 @@ on:
   pull_request:
     branches: [main]
 
+# A push to a branch with an open PR fires both `push` and `pull_request` for
+# the same commit. Group by branch (not by ref, which differs between the two
+# event types) so the older, redundant run is cancelled instead of doubling
+# CI time on every push.
+concurrency:
+  group: ci-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 env:
   DATABASE_URL: postgresql://meridian:meridian@localhost:5432/meridian_ap
   AUTH_SECRET: ci-only-secret-not-used-in-prod
