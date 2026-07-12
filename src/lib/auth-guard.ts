@@ -1,5 +1,4 @@
-const LOGIN_PATH = "/login";
-const DEFAULT_AUTHENTICATED_PATH = "/invoices";
+import { DEFAULT_AUTHENTICATED_PATH, LOGIN_PATH } from "./routes";
 
 /**
  * Pure redirect decision for the auth guard middleware — kept free of

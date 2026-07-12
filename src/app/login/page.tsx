@@ -1,9 +1,10 @@
 import { signIn } from "@/auth";
-import { isDevLoginEnabled } from "@/lib/dev-login";
+import { isDevLoginEnabled, isEntraConfigured } from "@/lib/auth-providers";
+import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/routes";
 
 export default function LoginPage() {
   const devLoginEnabled = isDevLoginEnabled();
-  const entraConfigured = Boolean(process.env.AUTH_MICROSOFT_ENTRA_ID_ID);
+  const entraConfigured = isEntraConfigured();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -21,7 +22,7 @@ export default function LoginPage() {
             <form
               action={async () => {
                 "use server";
-                await signIn("microsoft-entra-id", { redirectTo: "/invoices" });
+                await signIn("microsoft-entra-id", { redirectTo: DEFAULT_AUTHENTICATED_PATH });
               }}
             >
               <button
@@ -39,7 +40,7 @@ export default function LoginPage() {
                 "use server";
                 await signIn("dev-login", {
                   email: formData.get("email"),
-                  redirectTo: "/invoices",
+                  redirectTo: DEFAULT_AUTHENTICATED_PATH,
                 });
               }}
               className="space-y-3"

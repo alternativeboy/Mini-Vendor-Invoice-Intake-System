@@ -2,12 +2,13 @@ import NextAuth from "next-auth";
 import type { Provider } from "next-auth/providers";
 import Credentials from "next-auth/providers/credentials";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
-import { isDevLoginEnabled } from "@/lib/dev-login";
+import { isDevLoginEnabled, isEntraConfigured } from "@/lib/auth-providers";
 import { getVendorByEmail } from "@/lib/vendors";
+import { LOGIN_PATH } from "@/lib/routes";
 
 const providers: Provider[] = [];
 
-if (process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET) {
+if (isEntraConfigured()) {
   providers.push(
     MicrosoftEntraID({
       clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
@@ -43,7 +44,7 @@ if (isDevLoginEnabled()) {
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   pages: {
-    signIn: "/login",
+    signIn: LOGIN_PATH,
   },
   session: { strategy: "jwt" },
   trustHost: true,

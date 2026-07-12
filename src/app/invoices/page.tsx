@@ -1,4 +1,5 @@
 import { auth, signOut } from "@/auth";
+import { LOGIN_PATH } from "@/lib/routes";
 
 export default async function InvoicesPage() {
   const session = await auth();
@@ -12,7 +13,7 @@ export default async function InvoicesPage() {
           <form
             action={async () => {
               "use server";
-              await signOut({ redirectTo: "/login" });
+              await signOut({ redirectTo: LOGIN_PATH });
             }}
           >
             <button
