@@ -16,5 +16,83 @@ model Vendor {
   company   String
   createdAt DateTime @default(now())
 
+  invoices Invoice[]
+
   @@map("vendors")
+}
+
+// Purchase Order — seeded record of what was ordered. The anchor an Invoice
+// and its Goods Receipt are both matched against (3-Way Match, ticket #3).
+model PurchaseOrder {
+  id             String   @id @default(cuid())
+  poNumber       String   @unique
+  item           String
+  quantity       Int
+  unitPriceCents Int
+  createdAt      DateTime @default(now())
+
+  goodsReceipt GoodsReceipt?
+  invoices     Invoice[]
+
+  @@map("purchase_orders")
+}
+
+// Goods Receipt — seeded record of what was actually received against a PO.
+// One per PO for this project's scope (no partial/multi-shipment receipts).
+model GoodsReceipt {
+  id                String        @id @default(cuid())
+  purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  purchaseOrderId   String        @unique
+  quantityReceived  Int
+  createdAt         DateTime      @default(now())
+
+  @@map("goods_receipts")
+}
+
+// Invoice Status lifecycle (see CONTEXT.md): submitted -> matched ->
+// in_approval -> approved, with exception/rejected branches. Only
+// `submitted` is reachable from this ticket — matching/approval land in
+// tickets #3-#5.
+enum InvoiceStatus {
+  submitted
+  matched
+  in_approval
+  exception
+  approved
+  rejected
+}
+
+model Invoice {
+  id                   String        @id @default(cuid())
+  invoiceNumber        String
+  vendor               Vendor        @relation(fields: [vendorId], references: [id])
+  vendorId             String
+  purchaseOrder        PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  purchaseOrderId      String
+  quantityBilled       Int
+  unitPriceBilledCents Int
+  pdfFilename          String
+  pdfData              Bytes
+  status               InvoiceStatus @default(submitted)
+  submittedAt          DateTime      @default(now())
+
+  @@map("invoices")
+}
+
+// Audit Event — immutable, hash-chained record of a single state change.
+// Append-only is enforced at the DB level by a trigger (see the
+// add_audit_events_append_only migration), not just in application code.
+model AuditEvent {
+  id         String   @id @default(cuid())
+  eventType  String
+  actor      String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  prevHash   String?
+  hash       String   @unique
+  createdAt  DateTime @default(now())
+
+  @@map("audit_events")
 }
