@@ -36,7 +36,9 @@ test("a vendor can submit an invoice against a seeded PO and see it recorded", a
   await expect(page).toHaveURL(/\/invoices$/);
   const row = page.getByRole("row", { name: new RegExp(invoiceNumber) });
   await expect(row).toBeVisible();
-  await expect(row.getByText("Submitted")).toBeVisible();
+  // 500 billed vs 480 received on the GR is a 4.2% difference, within the
+  // 5% match tolerance, so this settles as Matched (3-Way Match, ticket #3).
+  await expect(row.getByText("Matched")).toBeVisible();
   await expect(row.getByText("PO-8821")).toBeVisible();
   await expect(row.getByText("$12,450.00")).toBeVisible();
 
@@ -45,6 +47,38 @@ test("a vendor can submit an invoice against a seeded PO and see it recorded", a
   const auditRow = page.getByRole("row", { name: /submitted/ }).first();
   await expect(auditRow).toBeVisible();
   await expect(auditRow.getByText(SEEDED_VENDOR_EMAIL)).toBeVisible();
+  await expect(page.getByRole("row", { name: /matched/ }).first()).toBeVisible();
+});
+
+test("an invoice billed well outside tolerance is flagged as an exception with a reason", async ({
+  page,
+}) => {
+  await loginAsVendor(page);
+  await page.goto("/invoices/submit");
+
+  await page
+    .getByLabel("PO number")
+    .selectOption({ label: "PO-8754 — Safety gloves (case of 12), 260 units" });
+
+  const invoiceNumber = `E2E-EXC-${Date.now()}`;
+  await page.getByLabel("Invoice number").fill(invoiceNumber);
+  // 300 billed vs 260 received is a 15.4% difference — well outside the 5%
+  // tolerance, so this should land as an Exception.
+  await page.getByLabel("Quantity billed").fill("300");
+  await page.getByLabel("Unit price").fill("12.00");
+  await page.getByLabel("Invoice PDF").setInputFiles(SAMPLE_PDF);
+
+  await page.getByRole("button", { name: "Submit for matching" }).click();
+
+  await expect(page).toHaveURL(/\/invoices$/);
+  const row = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(row).toBeVisible();
+  await expect(row.getByText("Exception")).toBeVisible();
+  await expect(row.getByText(/Qty billed exceeds GR by 15\.4%/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Audit Trail" }).click();
+  await expect(page).toHaveURL(/\/audit$/);
+  await expect(page.getByRole("row", { name: /exception/ }).first()).toBeVisible();
 });
 
 test("submitting without a PDF is rejected with a visible error", async ({ page }) => {

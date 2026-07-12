@@ -50,9 +50,9 @@ model GoodsReceipt {
 }
 
 // Invoice Status lifecycle (see CONTEXT.md): submitted -> matched ->
-// in_approval -> approved, with exception/rejected branches. Only
-// `submitted` is reachable from this ticket — matching/approval land in
-// tickets #3-#5.
+// in_approval -> approved, with exception/rejected branches. `matched` and
+// `exception` land on submission (3-Way Match, ticket #3); approval-chain
+// transitions land in tickets #4-#5.
 enum InvoiceStatus {
   submitted
   matched
@@ -74,6 +74,7 @@ model Invoice {
   pdfFilename          String
   pdfData              Bytes
   status               InvoiceStatus @default(submitted)
+  exceptionReason      String?
   submittedAt          DateTime      @default(now())
 
   @@map("invoices")
