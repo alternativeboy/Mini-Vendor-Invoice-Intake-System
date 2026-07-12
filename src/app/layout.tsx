@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
+import { Fredoka, Nunito_Sans } from "next/font/google";
 import "./globals.css";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "Meridian AP",
@@ -13,7 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased">{children}</body>
+      <body className={`${fredoka.variable} ${nunitoSans.variable} font-sans antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

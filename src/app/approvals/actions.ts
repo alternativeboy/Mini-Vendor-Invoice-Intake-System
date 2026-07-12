@@ -1,16 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
 import { listApprovalRules } from "@/lib/approval-rules";
 import { withSerializableRetry } from "@/lib/audit-events";
+import { getCurrentViewer } from "@/lib/current-viewer";
 import { invoiceAmountCents, requiredDoaLevel } from "@/lib/doa-rules";
 import { approveInvoice, overrideInvoiceException, rejectInvoice } from "@/lib/invoice-decisions";
 import { prisma } from "@/lib/prisma";
 
 async function requireApproverForInvoice(invoiceId: string, expectedStatus: "in_approval" | "exception") {
-  const session = await auth();
-  if (session?.user?.role !== "approver" || typeof session.user.doaLevel !== "number") {
+  const viewer = await getCurrentViewer();
+  if (viewer?.role !== "approver") {
     throw new Error("Only an Approver can perform this action.");
   }
 
@@ -20,11 +20,11 @@ async function requireApproverForInvoice(invoiceId: string, expectedStatus: "in_
   }
 
   const rules = await listApprovalRules();
-  if (requiredDoaLevel(invoiceAmountCents(invoice), rules) > session.user.doaLevel) {
+  if (requiredDoaLevel(invoiceAmountCents(invoice), rules) > viewer.doaLevel) {
     throw new Error("This invoice is outside your DOA level.");
   }
 
-  return { invoice, approverEmail: session.user.email as string };
+  return { invoice, approverEmail: viewer.email };
 }
 
 function revalidateAfterDecision() {
