@@ -49,10 +49,36 @@ model GoodsReceipt {
   @@map("goods_receipts")
 }
 
+// Approver — a user holding a DOA Level (ticket #4). DOA Level scopes both
+// sign-off authority and queue visibility (see CONTEXT.md's DOA Level entry).
+model Approver {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  doaLevel  Int
+  createdAt DateTime @default(now())
+
+  @@map("approvers")
+}
+
+// Approval Rule — the DOA table (brief's "approval_rules"): the amount
+// threshold each DOA Level covers. `maxAmountCents: null` means unbounded
+// (the top tier). An Approver may act on any amount whose required level is
+// at or below their own DOA Level.
+model ApprovalRule {
+  level          Int     @id
+  name           String
+  maxAmountCents Int?
+
+  @@map("approval_rules")
+}
+
 // Invoice Status lifecycle (see CONTEXT.md): submitted -> matched ->
 // in_approval -> approved, with exception/rejected branches. `matched` and
-// `exception` land on submission (3-Way Match, ticket #3); approval-chain
-// transitions land in tickets #4-#5.
+// `exception` land on submission (3-Way Match, ticket #3); a `matched`
+// Invoice enters the Approval Chain (-> in_approval) automatically on the
+// same submission, an `exception` Invoice only reaches in_approval via an
+// Approver's Override (ticket #4).
 enum InvoiceStatus {
   submitted
   matched

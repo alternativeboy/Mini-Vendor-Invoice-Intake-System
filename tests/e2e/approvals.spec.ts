@@ -1,0 +1,116 @@
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const SEEDED_VENDOR_EMAIL = "maria.santos@example.com";
+const DEPARTMENT_HEAD_EMAIL = "jordan.lee@meridian-ap.example"; // DOA Level 1
+const CFO_EMAIL = "sam.okafor@meridian-ap.example"; // DOA Level 3
+const SAMPLE_PDF = path.join(__dirname, "fixtures", "sample-invoice.pdf");
+
+async function login(page: import("@playwright/test").Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email (dev login)").fill(email);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).not.toHaveURL(/\/login$/);
+}
+
+async function signOut(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+}
+
+async function submitInvoice(
+  page: import("@playwright/test").Page,
+  {
+    poLabel,
+    invoiceNumber,
+    quantityBilled,
+    unitPrice,
+  }: { poLabel: string; invoiceNumber: string; quantityBilled: string; unitPrice: string },
+) {
+  await login(page, SEEDED_VENDOR_EMAIL);
+  await page.goto("/invoices/submit");
+  await page.getByLabel("PO number").selectOption({ label: poLabel });
+  await page.getByLabel("Invoice number").fill(invoiceNumber);
+  await page.getByLabel("Quantity billed").fill(quantityBilled);
+  await page.getByLabel("Unit price").fill(unitPrice);
+  await page.getByLabel("Invoice PDF").setInputFiles(SAMPLE_PDF);
+  await page.getByRole("button", { name: "Submit for matching" }).click();
+  await expect(page).toHaveURL(/\/invoices$/);
+  await signOut(page);
+}
+
+test("an Approver's queue is scoped to their DOA level, not every invoice", async ({ page }) => {
+  const invoiceNumber = `E2E-DOA-${Date.now()}`;
+  // 3 units at $25,000.00 exactly matches PO-9310 (3 @ $25,000.00) -> Level 2
+  // (Finance Director), well above the $50,000 Level 1 (Department Head) cap.
+  await submitInvoice(page, {
+    poLabel: "PO-9310 — CNC machining center, 3 units",
+    invoiceNumber,
+    quantityBilled: "3",
+    unitPrice: "25000.00",
+  });
+
+  await login(page, DEPARTMENT_HEAD_EMAIL);
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  await login(page, CFO_EMAIL);
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toBeVisible();
+});
+
+test("an Approver can Approve a matched invoice, and the Vendor sees the terminal status", async ({
+  page,
+}) => {
+  const invoiceNumber = `E2E-APPROVE-${Date.now()}`;
+  // 500 vs 480 received on PO-8821's GR is within the 5% tolerance -> Matched
+  // -> auto-routed to in_approval, well within Level 1 (Department Head).
+  await submitInvoice(page, {
+    poLabel: "PO-8821 — Industrial bearings, 500 units",
+    invoiceNumber,
+    quantityBilled: "500",
+    unitPrice: "24.90",
+  });
+
+  await login(page, DEPARTMENT_HEAD_EMAIL);
+  await expect(page).toHaveURL(/\/approvals$/);
+  const row = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  await login(page, SEEDED_VENDOR_EMAIL);
+  await expect(page).toHaveURL(/\/invoices$/);
+  await expect(
+    page.getByRole("row", { name: new RegExp(invoiceNumber) }).getByText("Approved"),
+  ).toBeVisible();
+});
+
+test("an Approver can Override an Exception, moving it into the Approval Chain (not auto-approved)", async ({
+  page,
+}) => {
+  const invoiceNumber = `E2E-OVERRIDE-${Date.now()}`;
+  // 300 billed vs 260 received on PO-8754's GR is a 15.4% difference -> Exception.
+  await submitInvoice(page, {
+    poLabel: "PO-8754 — Safety gloves (case of 12), 260 units",
+    invoiceNumber,
+    quantityBilled: "300",
+    unitPrice: "12.00",
+  });
+
+  await login(page, DEPARTMENT_HEAD_EMAIL);
+  await expect(page).toHaveURL(/\/approvals$/);
+  const row = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(row).toBeVisible();
+  await expect(row.getByText("Exception")).toBeVisible();
+  await row.getByRole("button", { name: "Override" }).click();
+
+  // Override moves it into in_approval — it does not itself approve/reject,
+  // so the same row now offers Approve/Reject instead of disappearing.
+  const overriddenRow = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(overriddenRow).toBeVisible();
+  await expect(overriddenRow.getByText("In approval")).toBeVisible();
+  await expect(overriddenRow.getByRole("button", { name: "Approve" })).toBeVisible();
+});

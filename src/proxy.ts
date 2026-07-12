@@ -3,7 +3,10 @@ import { auth } from "@/auth";
 import { resolveAuthRedirect } from "@/lib/auth-guard";
 
 export default auth((req) => {
-  const redirectPath = resolveAuthRedirect(!!req.auth, req.nextUrl.pathname);
+  const redirectPath = resolveAuthRedirect(
+    { isAuthenticated: !!req.auth, role: req.auth?.user?.role },
+    req.nextUrl.pathname,
+  );
   if (redirectPath) {
     return NextResponse.redirect(new URL(redirectPath, req.nextUrl));
   }

@@ -1,13 +1,16 @@
 import { auth } from "@/auth";
-import { VendorHeader } from "@/components/vendor-header";
+import { AppHeader } from "@/components/app-header";
+import { APPROVER_NAV_ITEMS } from "@/components/approver-nav-items";
+import { VENDOR_NAV_ITEMS } from "@/components/vendor-nav-items";
 import { listAuditEvents } from "@/lib/audit-trail";
 
 export default async function AuditTrailPage() {
   const [session, events] = await Promise.all([auth(), listAuditEvents()]);
+  const navItems = session?.user?.role === "approver" ? APPROVER_NAV_ITEMS : VENDOR_NAV_ITEMS;
 
   return (
     <div className="min-h-screen bg-background">
-      <VendorHeader title="Audit Trail" vendorName={session?.user?.name} />
+      <AppHeader title="Audit Trail" userName={session?.user?.name} navItems={navItems} />
 
       <main className="p-4 md:p-8 space-y-6">
         <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm">

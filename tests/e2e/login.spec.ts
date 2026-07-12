@@ -5,12 +5,12 @@ const SEEDED_VENDOR_EMAIL = "maria.santos@example.com";
 test("redirects an unauthenticated visitor to /login", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByLabel("Vendor email (dev login)")).toBeVisible();
+  await expect(page.getByLabel("Email (dev login)")).toBeVisible();
 });
 
 test("a seeded vendor can log in and reach the My Invoices page", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Vendor email (dev login)").fill(SEEDED_VENDOR_EMAIL);
+  await page.getByLabel("Email (dev login)").fill(SEEDED_VENDOR_EMAIL);
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page).toHaveURL(/\/invoices$/);
@@ -24,7 +24,7 @@ test("a seeded vendor can log in and reach the My Invoices page", async ({ page 
 
 test("signing out returns to the login page and re-guards /invoices", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Vendor email (dev login)").fill(SEEDED_VENDOR_EMAIL);
+  await page.getByLabel("Email (dev login)").fill(SEEDED_VENDOR_EMAIL);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/invoices$/);
 

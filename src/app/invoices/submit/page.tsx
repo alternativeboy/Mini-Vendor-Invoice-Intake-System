@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
-import { VendorHeader } from "@/components/vendor-header";
+import { AppHeader } from "@/components/app-header";
+import { VENDOR_NAV_ITEMS } from "@/components/vendor-nav-items";
 import { listPurchaseOrders } from "@/lib/purchase-orders";
 import { SubmitInvoiceForm } from "./submit-invoice-form";
 
@@ -8,7 +9,7 @@ export default async function SubmitInvoicePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <VendorHeader title="Submit Invoice" vendorName={session?.user?.name} />
+      <AppHeader title="Submit Invoice" userName={session?.user?.name} navItems={VENDOR_NAV_ITEMS} />
 
       <main className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
         <p className="text-sm text-muted-foreground -mt-2">

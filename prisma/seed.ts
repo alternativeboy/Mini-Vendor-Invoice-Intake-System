@@ -24,6 +24,36 @@ const purchaseOrders = [
     unitPriceCents: 1200,
     quantityReceived: 260,
   },
+  // Higher-value POs so a matched Invoice can land in the Finance Director
+  // (Level 2) and CFO (Level 3) DOA bands, not just Department Head (Level
+  // 1) — needed to demo/test that an Approver's queue is scoped by DOA
+  // Level, not just "all open invoices".
+  {
+    poNumber: "PO-9310",
+    item: "CNC machining center",
+    quantity: 3,
+    unitPriceCents: 2_500_000, // $25,000.00/unit -> $75,000 total (Level 2)
+    quantityReceived: 3,
+  },
+  {
+    poNumber: "PO-9455",
+    item: "Industrial robotic arm",
+    quantity: 1,
+    unitPriceCents: 65_000_000, // $650,000.00/unit (Level 3)
+    quantityReceived: 1,
+  },
+];
+
+const approvers = [
+  { email: "jordan.lee@meridian-ap.example", name: "Jordan Lee", doaLevel: 1 },
+  { email: "priya.nair@meridian-ap.example", name: "Priya Nair", doaLevel: 2 },
+  { email: "sam.okafor@meridian-ap.example", name: "Sam Okafor", doaLevel: 3 },
+];
+
+const approvalRules = [
+  { level: 1, name: "Department Head", maxAmountCents: 5_000_000 }, // $50,000
+  { level: 2, name: "Finance Director", maxAmountCents: 50_000_000 }, // $500,000
+  { level: 3, name: "CFO", maxAmountCents: null },
 ];
 
 async function main() {
@@ -52,6 +82,22 @@ async function main() {
           },
         },
       },
+    });
+  }
+
+  for (const approver of approvers) {
+    await prisma.approver.upsert({
+      where: { email: approver.email },
+      update: {},
+      create: approver,
+    });
+  }
+
+  for (const rule of approvalRules) {
+    await prisma.approvalRule.upsert({
+      where: { level: rule.level },
+      update: {},
+      create: rule,
     });
   }
 }
