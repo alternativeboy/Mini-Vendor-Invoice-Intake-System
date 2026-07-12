@@ -10,7 +10,7 @@ on:
 # event types) so the older, redundant run is cancelled instead of doubling
 # CI time on every push.
 concurrency:
-  group: ci-${{ github.event.pull_request.head.ref || github.ref }}
+  group: ci-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 env:
