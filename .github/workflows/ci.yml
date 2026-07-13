@@ -57,11 +57,14 @@ jobs:
       - name: Apply migrations
         run: npx prisma migrate deploy
 
+      # Seed before the unit tests: some DB-backed unit tests read the seeded
+      # config tables (e.g. approval_rules / approvers via getEscalationTarget),
+      # mirroring the local `db:seed && npm test` workflow.
+      - name: Seed database
+        run: npm run db:seed
+
       - name: Unit tests
         run: npm test
-
-      - name: Seed dev vendor
-        run: npm run db:seed
 
       - name: Build
         run: npm run build
