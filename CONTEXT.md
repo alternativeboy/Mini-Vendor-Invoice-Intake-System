@@ -49,7 +49,7 @@ The Role responsible for monitoring 3-Way Match results across all DOA bands —
 The Role with read-only access to the Audit Trail across all Invoices and all DOA bands. Cannot Override, Escalate, approve, or reject.
 
 **Approval Chain**:
-The ordered sequence of Approver sign-offs an Invoice must pass through, determined by its amount's DOA Level requirement (single approval under the low tier, two levels above the high tier). Canonical term — the brief's "approval workflow" and "approval routing" refer to the same thing.
+The ordered sequence of Approver sign-offs an Invoice must pass through, lowest DOA Level first, determined by its amount's tier: the low and mid tiers need a single sign-off, the top (highest-amount) tier needs two sequential sign-offs — the level below it, then it (see ADR-0006). The Invoice stays `in_approval` until every level has signed; a Reject at any level is immediately terminal (`rejected`), and later levels are never consulted. Canonical term — the brief's "approval workflow" and "approval routing" refer to the same thing.
 _Avoid_: Approval workflow, approval routing
 
 **Invoice Status**:
