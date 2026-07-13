@@ -1,11 +1,13 @@
 import { getApClerkByEmail } from "./ap-clerks";
 import { getApproverByEmail } from "./approvers";
+import { getAuditorByEmail } from "./auditors";
 import { getVendorByEmail } from "./vendors";
 
 export type ResolvedAccount =
   | { role: "vendor"; id: string; email: string; name: string }
   | { role: "approver"; id: string; email: string; name: string; doaLevel: number }
-  | { role: "ap-clerk"; id: string; email: string; name: string };
+  | { role: "ap-clerk"; id: string; email: string; name: string }
+  | { role: "auditor"; id: string; email: string; name: string };
 
 /**
  * Resolves an email to whichever Role table owns it. Each Role is its own
@@ -34,6 +36,11 @@ export async function resolveAccountByEmail(email: string): Promise<ResolvedAcco
   const apClerk = await getApClerkByEmail(email);
   if (apClerk) {
     return { role: "ap-clerk", id: apClerk.id, email: apClerk.email, name: apClerk.name };
+  }
+
+  const auditor = await getAuditorByEmail(email);
+  if (auditor) {
+    return { role: "auditor", id: auditor.id, email: auditor.email, name: auditor.name };
   }
 
   return null;

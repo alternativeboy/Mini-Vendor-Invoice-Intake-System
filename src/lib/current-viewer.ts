@@ -27,7 +27,7 @@ async function viewerFromAccountEmail(email: string, isDemoMode: boolean): Promi
     };
   }
 
-  return { role: "ap-clerk", name: account.name, email: account.email, isDemoMode };
+  return { role: account.role, name: account.name, email: account.email, isDemoMode };
 }
 
 /**
@@ -47,12 +47,7 @@ export async function getCurrentViewer(): Promise<Viewer | null> {
   const persona = findDemoPersona(personaId) ?? findDemoPersona(DEFAULT_DEMO_PERSONA_ID);
   if (!persona) return null;
 
-  // Roles backed by a real table (Vendor, Approver, AP Clerk) resolve from
-  // the DB so the demo persona carries real data; Auditor has no table yet
-  // (ticket #7), so it stays a synthetic viewer from the roster descriptor.
-  if (persona.role !== "auditor") {
-    return viewerFromAccountEmail(persona.email, true);
-  }
-
-  return { role: persona.role, name: persona.displayName, email: persona.email, isDemoMode: true };
+  // Every Role is backed by its own table (ADR-0004), so a demo persona
+  // always resolves to a real seeded row.
+  return viewerFromAccountEmail(persona.email, true);
 }

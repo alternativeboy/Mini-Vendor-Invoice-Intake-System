@@ -75,6 +75,18 @@ model ApClerk {
   @@map("ap_clerks")
 }
 
+// Auditor — read-only oversight of the entire Audit Log with hash-chain
+// verification (ticket #7). Holds no DOA Level and no write access anywhere.
+// Its own table per ADR-0004 — Role is a separate axis.
+model Auditor {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  @@map("auditors")
+}
+
 // Approval Rule — the DOA table (brief's "approval_rules"): the amount
 // threshold each DOA Level covers. `maxAmountCents: null` means unbounded
 // (the top tier). An Approver may act on any amount whose required level is
