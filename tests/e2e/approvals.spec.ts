@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const SEEDED_VENDOR_EMAIL = "maria.santos@example.com";
 const DEPARTMENT_HEAD_EMAIL = "jordan.lee@meridian-ap.example"; // DOA Level 1
+const FINANCE_DIRECTOR_EMAIL = "priya.nair@meridian-ap.example"; // DOA Level 2
 const CFO_EMAIL = "sam.okafor@meridian-ap.example"; // DOA Level 3
 const SAMPLE_PDF = path.join(__dirname, "fixtures", "sample-invoice.pdf");
 
@@ -127,4 +128,84 @@ test("an Approver can Override an Exception, moving it into the Approval Chain (
   await expect(overriddenRow).toBeVisible();
   await expect(overriddenRow.getByText("In approval")).toBeVisible();
   await expect(overriddenRow.getByRole("button", { name: "Approve" })).toBeVisible();
+});
+
+test("a >$500K invoice needs two sequential sign-offs (Finance Director, then CFO) to reach approved", async ({
+  page,
+}) => {
+  const invoiceNumber = `E2E-MULTI-${Date.now()}`;
+  // PO-9455 (1 unit @ $650,000) is the top DOA tier, so its chain is
+  // [L2, L3] — a single approval must NOT be enough (ticket #5).
+  await submitInvoice(page, {
+    poLabel: "PO-9455 — Industrial robotic arm, 1 units",
+    invoiceNumber,
+    quantityBilled: "1",
+    unitPrice: "650000.00",
+  });
+
+  // A Level-1 Department Head can't act on it at all — the first step is L2.
+  await login(page, DEPARTMENT_HEAD_EMAIL);
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  // Step 1: the Finance Director (L2) signs off. It stays in_approval and
+  // climbs out of her queue (the next step needs L3).
+  await login(page, FINANCE_DIRECTOR_EMAIL);
+  const fdRow = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(fdRow).toBeVisible();
+  await expect(fdRow.getByText(/step 1 of 2/)).toBeVisible();
+  await fdRow.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  // Step 2: the CFO (L3) still sees it awaiting a second sign-off, not
+  // approved, then completes the chain.
+  await login(page, CFO_EMAIL);
+  const cfoRow = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(cfoRow).toBeVisible();
+  await expect(cfoRow.getByText("In approval")).toBeVisible();
+  await expect(cfoRow.getByText(/step 2 of 2/)).toBeVisible();
+  await cfoRow.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+
+  // The Audit Trail records each level's decision as its own distinct event.
+  await page.goto("/audit");
+  await expect(page.getByRole("row", { name: /level_approved/ }).first()).toBeVisible();
+  await expect(page.getByRole("row", { name: /approved/ }).first()).toBeVisible();
+  await signOut(page);
+
+  await login(page, SEEDED_VENDOR_EMAIL);
+  await expect(
+    page.getByRole("row", { name: new RegExp(invoiceNumber) }).getByText("Approved"),
+  ).toBeVisible();
+});
+
+test("a rejection at the first level of a multi-level chain is immediately terminal", async ({
+  page,
+}) => {
+  const invoiceNumber = `E2E-MULTIREJECT-${Date.now()}`;
+  await submitInvoice(page, {
+    poLabel: "PO-9455 — Industrial robotic arm, 1 units",
+    invoiceNumber,
+    quantityBilled: "1",
+    unitPrice: "650000.00",
+  });
+
+  await login(page, FINANCE_DIRECTOR_EMAIL);
+  const fdRow = page.getByRole("row", { name: new RegExp(invoiceNumber) });
+  await expect(fdRow).toBeVisible();
+  await fdRow.getByRole("button", { name: "Reject" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  // The CFO never gets a say — the reject was terminal at level 1 of 2.
+  await login(page, CFO_EMAIL);
+  await expect(page.getByRole("row", { name: new RegExp(invoiceNumber) })).toHaveCount(0);
+  await signOut(page);
+
+  await login(page, SEEDED_VENDOR_EMAIL);
+  await expect(
+    page.getByRole("row", { name: new RegExp(invoiceNumber) }).getByText("Rejected"),
+  ).toBeVisible();
 });

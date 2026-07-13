@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { listApprovalRules } from "@/lib/approval-rules";
 import { withSerializableRetry } from "@/lib/audit-events";
 import { getCurrentViewer } from "@/lib/current-viewer";
-import { invoiceAmountCents, requiredDoaLevel } from "@/lib/doa-rules";
+import {
+  actionableApprovalLevel,
+  invoiceAmountCents,
+  requiredApprovalLevels,
+} from "@/lib/doa-rules";
 import { approveInvoice, overrideInvoiceException, rejectInvoice } from "@/lib/invoice-decisions";
 import { prisma } from "@/lib/prisma";
 
@@ -20,11 +24,11 @@ async function requireApproverForInvoice(invoiceId: string, expectedStatus: "in_
   }
 
   const rules = await listApprovalRules();
-  if (requiredDoaLevel(invoiceAmountCents(invoice), rules) > viewer.doaLevel) {
-    throw new Error("This invoice is outside your DOA level.");
+  if (actionableApprovalLevel(invoice, rules) > viewer.doaLevel) {
+    throw new Error("This invoice is outside your DOA level for its current step.");
   }
 
-  return { invoice, approverEmail: viewer.email };
+  return { invoice, approverEmail: viewer.email, rules };
 }
 
 function revalidateAfterDecision() {
@@ -33,14 +37,16 @@ function revalidateAfterDecision() {
 }
 
 export async function approveInvoiceAction(invoiceId: string) {
-  const { invoice, approverEmail } = await requireApproverForInvoice(invoiceId, "in_approval");
-  await withSerializableRetry((tx) => approveInvoice(tx, invoice.id, approverEmail));
+  const { invoice, approverEmail, rules } = await requireApproverForInvoice(invoiceId, "in_approval");
+  const requiredLevels = requiredApprovalLevels(invoiceAmountCents(invoice), rules);
+  await withSerializableRetry((tx) => approveInvoice(tx, invoice.id, approverEmail, requiredLevels));
   revalidateAfterDecision();
 }
 
 export async function rejectInvoiceAction(invoiceId: string) {
-  const { invoice, approverEmail } = await requireApproverForInvoice(invoiceId, "in_approval");
-  await withSerializableRetry((tx) => rejectInvoice(tx, invoice.id, approverEmail));
+  const { invoice, approverEmail, rules } = await requireApproverForInvoice(invoiceId, "in_approval");
+  const requiredLevels = requiredApprovalLevels(invoiceAmountCents(invoice), rules);
+  await withSerializableRetry((tx) => rejectInvoice(tx, invoice.id, approverEmail, requiredLevels));
   revalidateAfterDecision();
 }
 

@@ -2,9 +2,10 @@ import { redirect } from "next/navigation";
 import { APPROVER_NAV_ITEMS } from "@/components/approver-nav-items";
 import { AppShell } from "@/components/app-shell";
 import { StatCard } from "@/components/stat-card";
+import { listApprovalRules } from "@/lib/approval-rules";
 import { listApproverQueue } from "@/lib/approvals-queue";
 import { getCurrentViewer } from "@/lib/current-viewer";
-import { invoiceAmountCents } from "@/lib/doa-rules";
+import { currentChainStep, invoiceAmountCents } from "@/lib/doa-rules";
 import { STATUS_LABELS, STATUS_STYLES, formatCents } from "@/lib/invoice-status";
 import { LOGIN_PATH, homePathForRole } from "@/lib/routes";
 import { approveInvoiceAction, overrideInvoiceAction, rejectInvoiceAction } from "./actions";
@@ -18,9 +19,21 @@ export default async function ApprovalsPage() {
     redirect(homePathForRole(viewer.role));
   }
 
-  const invoices = await listApproverQueue(viewer.doaLevel);
+  const [invoices, rules] = await Promise.all([
+    listApproverQueue(viewer.doaLevel),
+    listApprovalRules(),
+  ]);
   const awaitingApproval = invoices.filter((i) => i.status === "in_approval").length;
   const exceptionsToReview = invoices.filter((i) => i.status === "exception").length;
+
+  // A one-line "step N of M" hint for Invoices whose amount needs a
+  // multi-level chain (ticket #5) — single-level Invoices show nothing.
+  function chainProgress(invoice: (typeof invoices)[number]): string | null {
+    if (invoice.status !== "in_approval") return null;
+    const { level, step, total } = currentChainStep(invoice, rules);
+    if (total < 2) return null;
+    return `Level ${level} · step ${step} of ${total}`;
+  }
 
   return (
     <AppShell title="Approval Queue" viewer={viewer} navItems={APPROVER_NAV_ITEMS}>
@@ -80,6 +93,11 @@ export default async function ApprovalsPage() {
                       {invoice.status === "exception" && invoice.exceptionReason && (
                         <p className="mt-1 text-xs text-muted-foreground">
                           {invoice.exceptionReason}
+                        </p>
+                      )}
+                      {chainProgress(invoice) && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {chainProgress(invoice)}
                         </p>
                       )}
                     </td>
