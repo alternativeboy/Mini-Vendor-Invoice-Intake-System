@@ -60,6 +60,9 @@ const approvalRules = [
 // switcher and dev-login resolve to this real row.
 const apClerks = [{ email: "elena.rodriguez@meridian-ap.example", name: "Elena Rodriguez" }];
 
+// Auditor (ticket #7) — matches the "auditor-noah" demo persona.
+const auditors = [{ email: "noah.williams@meridian-ap.example", name: "Noah Williams" }];
+
 async function main() {
   await prisma.vendor.upsert({
     where: { email: "maria.santos@example.com" },
@@ -110,6 +113,14 @@ async function main() {
       where: { email: apClerk.email },
       update: {},
       create: apClerk,
+    });
+  }
+
+  for (const auditor of auditors) {
+    await prisma.auditor.upsert({
+      where: { email: auditor.email },
+      update: {},
+      create: auditor,
     });
   }
 }

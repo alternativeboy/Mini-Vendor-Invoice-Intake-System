@@ -15,6 +15,12 @@ const apClerk: Viewer = {
   email: "elena.rodriguez@meridian-ap.example",
   isDemoMode: false,
 };
+const auditor: Viewer = {
+  role: "auditor",
+  name: "Noah Williams",
+  email: "noah.williams@meridian-ap.example",
+  isDemoMode: false,
+};
 
 describe("requireRole", () => {
   it("returns the narrowed viewer when the role matches", () => {
@@ -33,5 +39,13 @@ describe("requireRole", () => {
 
   it("rejects an Approver attempting an AP-Clerk-only action", () => {
     expect(() => requireRole(approver, "ap-clerk", "Only an AP Clerk")).toThrow(/Only an AP Clerk/);
+  });
+
+  it("rejects an Auditor from every write-type action (read-only, ticket #7)", () => {
+    // The Auditor holds no write authority anywhere — every role-gated write
+    // action rejects them server-side.
+    expect(() => requireRole(auditor, "approver", "Only an Approver")).toThrow(/Only an Approver/);
+    expect(() => requireRole(auditor, "ap-clerk", "Only an AP Clerk")).toThrow(/Only an AP Clerk/);
+    expect(() => requireRole(auditor, "vendor", "Only a Vendor")).toThrow(/Only a Vendor/);
   });
 });
