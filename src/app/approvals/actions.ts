@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { listApprovalRules } from "@/lib/approval-rules";
 import { withSerializableRetry } from "@/lib/audit-events";
+import { requireRole } from "@/lib/authz";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import {
   actionableApprovalLevel,
@@ -13,10 +14,11 @@ import { approveInvoice, overrideInvoiceException, rejectInvoice } from "@/lib/i
 import { prisma } from "@/lib/prisma";
 
 async function requireApproverForInvoice(invoiceId: string, expectedStatus: "in_approval" | "exception") {
-  const viewer = await getCurrentViewer();
-  if (viewer?.role !== "approver") {
-    throw new Error("Only an Approver can perform this action.");
-  }
+  const viewer = requireRole(
+    await getCurrentViewer(),
+    "approver",
+    "Only an Approver can perform this action.",
+  );
 
   const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId } });
   if (!invoice || invoice.status !== expectedStatus) {

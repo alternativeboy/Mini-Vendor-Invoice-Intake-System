@@ -19,7 +19,7 @@ test("the Viewing as dropdown switches identity instantly, honoring role-based r
   await page.getByText("Sam Okafor").click();
   await page.getByText("Elena Rodriguez").click();
   await expect(page).toHaveURL(/\/ap-clerk$/);
-  await expect(page.getByText("AP Clerk queue is coming soon")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Match Monitor" })).toBeVisible();
 
   await page.getByText("Elena Rodriguez").click();
   await page.getByText("Noah Williams").click();
