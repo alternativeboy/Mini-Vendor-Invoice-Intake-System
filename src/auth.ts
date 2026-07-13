@@ -36,15 +36,22 @@ if (isDevLoginEnabled()) {
         const account = await resolveAccountByEmail(email);
         if (!account) return null;
 
-        return account.role === "approver"
-          ? {
-              id: account.id,
-              email: account.email,
-              name: account.name,
-              role: "approver",
-              doaLevel: account.doaLevel,
-            }
-          : { id: account.id, email: account.email, name: account.name, role: "vendor" };
+        if (account.role === "approver") {
+          return {
+            id: account.id,
+            email: account.email,
+            name: account.name,
+            role: "approver",
+            doaLevel: account.doaLevel,
+          };
+        }
+
+        return {
+          id: account.id,
+          email: account.email,
+          name: account.name,
+          role: account.role,
+        };
       },
     }),
   );

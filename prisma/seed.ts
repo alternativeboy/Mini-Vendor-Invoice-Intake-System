@@ -56,6 +56,10 @@ const approvalRules = [
   { level: 3, name: "CFO", maxAmountCents: null },
 ];
 
+// AP Clerk (ticket #6) — matches the "ap-clerk-elena" demo persona so the
+// switcher and dev-login resolve to this real row.
+const apClerks = [{ email: "elena.rodriguez@meridian-ap.example", name: "Elena Rodriguez" }];
+
 async function main() {
   await prisma.vendor.upsert({
     where: { email: "maria.santos@example.com" },
@@ -98,6 +102,14 @@ async function main() {
       where: { level: rule.level },
       update: {},
       create: rule,
+    });
+  }
+
+  for (const apClerk of apClerks) {
+    await prisma.apClerk.upsert({
+      where: { email: apClerk.email },
+      update: {},
+      create: apClerk,
     });
   }
 }

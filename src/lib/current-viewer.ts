@@ -17,13 +17,17 @@ async function viewerFromAccountEmail(email: string, isDemoMode: boolean): Promi
     return { role: "vendor", name: account.name, email: account.email, vendorId: account.id, isDemoMode };
   }
 
-  return {
-    role: "approver",
-    name: account.name,
-    email: account.email,
-    doaLevel: account.doaLevel,
-    isDemoMode,
-  };
+  if (account.role === "approver") {
+    return {
+      role: "approver",
+      name: account.name,
+      email: account.email,
+      doaLevel: account.doaLevel,
+      isDemoMode,
+    };
+  }
+
+  return { role: "ap-clerk", name: account.name, email: account.email, isDemoMode };
 }
 
 /**
@@ -43,7 +47,10 @@ export async function getCurrentViewer(): Promise<Viewer | null> {
   const persona = findDemoPersona(personaId) ?? findDemoPersona(DEFAULT_DEMO_PERSONA_ID);
   if (!persona) return null;
 
-  if (persona.role === "vendor" || persona.role === "approver") {
+  // Roles backed by a real table (Vendor, Approver, AP Clerk) resolve from
+  // the DB so the demo persona carries real data; Auditor has no table yet
+  // (ticket #7), so it stays a synthetic viewer from the roster descriptor.
+  if (persona.role !== "auditor") {
     return viewerFromAccountEmail(persona.email, true);
   }
 

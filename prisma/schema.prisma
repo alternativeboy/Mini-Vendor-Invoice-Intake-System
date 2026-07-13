@@ -61,6 +61,20 @@ model Approver {
   @@map("approvers")
 }
 
+// AP Clerk — monitors 3-Way Match results across every DOA band and can
+// Escalate an Exception to the responsible Approver, but holds no DOA Level
+// and cannot Override/Approve/Reject (ticket #6; see CONTEXT.md). Its own
+// table per ADR-0004 — Role is a separate axis and AP Clerk shares no
+// columns with Approver (no doaLevel).
+model ApClerk {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  @@map("ap_clerks")
+}
+
 // Approval Rule — the DOA table (brief's "approval_rules"): the amount
 // threshold each DOA Level covers. `maxAmountCents: null` means unbounded
 // (the top tier). An Approver may act on any amount whose required level is
@@ -106,6 +120,10 @@ model Invoice {
   // length comes from the amount's DOA tier; the Invoice is `approved` once
   // this reaches it. Stays 0 through submitted/matched/exception.
   approvalsCompleted   Int           @default(0)
+  // When an AP Clerk Escalated this Exception to the responsible Approver
+  // (ticket #6). A flag only — Escalation never changes `status` or clears
+  // the Exception; the concrete target is in the `escalated` Audit Event.
+  escalatedAt          DateTime?
   submittedAt          DateTime      @default(now())
 
   @@map("invoices")
