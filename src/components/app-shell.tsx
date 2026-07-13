@@ -1,6 +1,7 @@
-import Link from "next/link";
 import type { Viewer } from "@/lib/current-viewer";
-import { NavIcon, type NavIconName } from "./nav-icon";
+import type { NavIconName } from "./nav-icon";
+import { SidebarNav } from "./sidebar-nav";
+import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
 export interface AppNavItem {
@@ -29,22 +30,11 @@ export function AppShell({
           </div>
           <div className="leading-tight">
             <p className="font-display text-base font-semibold">Meridian AP</p>
-            <p className="text-xs text-primary-foreground/70">by SUNSU</p>
+            <p className="text-xs text-primary-foreground/70">Invoice Intake</p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-primary-foreground/90 transition-colors hover:bg-white/10"
-            >
-              <NavIcon name={item.icon} />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <SidebarNav navItems={navItems} />
 
         <div className="flex h-1.5">
           <div className="flex-1 bg-brand-blue" />
@@ -57,7 +47,10 @@ export function AppShell({
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur md:px-8">
           <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          <UserMenu viewer={viewer} />
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <UserMenu viewer={viewer} />
+          </div>
         </header>
 
         <main className="space-y-6 p-4 md:p-8">{children}</main>

@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: `dark:` utilities key off a `.dark` on the root,
+   toggled by the header's ThemeToggle (not prefers-color-scheme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Brand palette, from designs/Meridian AP.html (the "sunsu" prototype) */
+  /* Brand palette, from the Meridian AP design reference */
   --color-brand-coral: #ec6a63;
   --color-brand-cream: #fffcfa;
   --color-brand-ink: #2b292a;
