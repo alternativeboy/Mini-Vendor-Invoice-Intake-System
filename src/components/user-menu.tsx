@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import type { Viewer } from "@/lib/current-viewer";
 import { DEMO_PERSONAS } from "@/lib/demo-personas";
 import { signOutAction, switchDemoPersonaAction } from "./demo-switcher-actions";
+import { Spinner } from "./spinner";
 
 function initials(name: string): string {
   return name
@@ -13,6 +15,37 @@ function initials(name: string): string {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+function PersonaSwitchButton({
+  displayName,
+  subtitle,
+  isActive,
+}: {
+  displayName: string;
+  subtitle: string;
+  isActive: boolean;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent disabled:pointer-events-none ${
+        isActive ? "bg-accent" : ""
+      }`}
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+        {initials(displayName)}
+      </span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-medium">{displayName}</span>
+        <span className="text-xs text-muted-foreground">{subtitle}</span>
+      </span>
+      {pending && <Spinner size="sm" className="ml-auto" />}
+    </button>
+  );
 }
 
 function viewerSubtitle(viewer: Viewer): string {
@@ -82,20 +115,11 @@ export function UserMenu({ viewer }: { viewer: Viewer }) {
               <div className="max-h-80 overflow-y-auto">
                 {DEMO_PERSONAS.map((persona) => (
                   <form key={persona.id} action={switchDemoPersonaAction.bind(null, persona.id)}>
-                    <button
-                      type="submit"
-                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent ${
-                        persona.email === viewer.email ? "bg-accent" : ""
-                      }`}
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
-                        {initials(persona.displayName)}
-                      </span>
-                      <span className="flex flex-col leading-tight">
-                        <span className="text-sm font-medium">{persona.displayName}</span>
-                        <span className="text-xs text-muted-foreground">{persona.subtitle}</span>
-                      </span>
-                    </button>
+                    <PersonaSwitchButton
+                      displayName={persona.displayName}
+                      subtitle={persona.subtitle}
+                      isActive={persona.email === viewer.email}
+                    />
                   </form>
                 ))}
               </div>
