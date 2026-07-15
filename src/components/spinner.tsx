@@ -14,7 +14,7 @@ export function Spinner({
     <span
       role="status"
       aria-label="Loading"
-      className={`inline-block animate-spin rounded-full border-border border-t-primary ${SPINNER_SIZES[size]} ${className}`}
+      className={`inline-block animate-spin rounded-full border-primary/25 border-t-primary ${SPINNER_SIZES[size]} ${className}`}
     />
   );
 }
