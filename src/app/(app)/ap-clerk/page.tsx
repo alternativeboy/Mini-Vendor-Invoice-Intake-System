@@ -1,6 +1,4 @@
 import { redirect } from "next/navigation";
-import { AP_CLERK_NAV_ITEMS } from "@/components/ap-clerk-nav-items";
-import { AppShell } from "@/components/app-shell";
 import { StatCard } from "@/components/stat-card";
 import { listApprovalRules } from "@/lib/approval-rules";
 import { getCurrentViewer } from "@/lib/current-viewer";
@@ -36,7 +34,7 @@ export default async function ApClerkPage() {
     bandName(invoiceAmountCents(invoice), rules);
 
   return (
-    <AppShell title="Match Monitor" viewer={viewer} navItems={AP_CLERK_NAV_ITEMS}>
+    <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Invoices" value={invoices.length} color="blue" />
         <StatCard label="Open exceptions" value={openExceptions} color="red" />
@@ -120,6 +118,6 @@ export default async function ApClerkPage() {
           </table>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

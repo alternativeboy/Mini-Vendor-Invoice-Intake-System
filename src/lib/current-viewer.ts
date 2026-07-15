@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth } from "@/auth";
 import { resolveAccountByEmail } from "./account-lookup";
 import { DEFAULT_DEMO_PERSONA_ID, findDemoPersona } from "./demo-personas";
@@ -37,7 +38,7 @@ async function viewerFromAccountEmail(email: string, isDemoMode: boolean): Promi
  * `?auth=true`'s forced sign-in isn't silently undercut by a stale demo
  * cookie from earlier browsing.
  */
-export async function getCurrentViewer(): Promise<Viewer | null> {
+export const getCurrentViewer = cache(async function getCurrentViewer(): Promise<Viewer | null> {
   const session = await auth();
   if (session?.user?.email) {
     return viewerFromAccountEmail(session.user.email, false);
@@ -50,4 +51,4 @@ export async function getCurrentViewer(): Promise<Viewer | null> {
   // Every Role is backed by its own table (ADR-0004), so a demo persona
   // always resolves to a real seeded row.
   return viewerFromAccountEmail(persona.email, true);
-}
+});

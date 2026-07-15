@@ -1,4 +1,5 @@
 import type { Viewer } from "@/lib/current-viewer";
+import { HeaderTitle } from "./header-title";
 import type { NavIconName } from "./nav-icon";
 import { SidebarNav } from "./sidebar-nav";
 import { ThemeToggle } from "./theme-toggle";
@@ -11,12 +12,10 @@ export interface AppNavItem {
 }
 
 export function AppShell({
-  title,
   viewer,
   navItems,
   children,
 }: {
-  title: string;
   viewer: Viewer;
   navItems: AppNavItem[];
   children: React.ReactNode;
@@ -46,7 +45,7 @@ export function AppShell({
 
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur md:px-8">
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
+          <HeaderTitle />
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <UserMenu viewer={viewer} />

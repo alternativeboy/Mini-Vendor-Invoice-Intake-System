@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/app-shell";
 import { StatCard } from "@/components/stat-card";
-import { VENDOR_NAV_ITEMS } from "@/components/vendor-nav-items";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { invoiceAmountCents } from "@/lib/doa-rules";
 import { listVendorInvoices } from "@/lib/invoices";
@@ -34,7 +32,7 @@ export default async function InvoicesPage() {
   }));
 
   return (
-    <AppShell title="My Invoices" viewer={viewer} navItems={VENDOR_NAV_ITEMS}>
+    <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Total invoices" value={invoices.length} color="blue" />
         <StatCard
@@ -62,6 +60,6 @@ export default async function InvoicesPage() {
       ) : (
         <VendorInvoiceTable rows={rows} />
       )}
-    </AppShell>
+    </>
   );
 }

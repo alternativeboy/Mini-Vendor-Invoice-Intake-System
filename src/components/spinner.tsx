@@ -20,13 +20,14 @@ export function Spinner({
 }
 
 /**
- * Full-viewport loading state used by route-segment `loading.tsx` files. Next.js
- * renders this via Suspense while a page's async Server Component fetches its
- * data, then swaps in the real page.
+ * Content-area loading state used by route-segment `loading.tsx` files. The app
+ * layout keeps the sidebar and header mounted, so Next.js renders this via
+ * Suspense only in the `<main>` region while a page's async Server Component
+ * fetches its data, then swaps in the real page.
  */
 export function PageLoading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
       <Spinner />
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>

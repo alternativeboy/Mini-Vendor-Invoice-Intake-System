@@ -1,6 +1,4 @@
 import { redirect } from "next/navigation";
-import { APPROVER_NAV_ITEMS } from "@/components/approver-nav-items";
-import { AppShell } from "@/components/app-shell";
 import { StatCard } from "@/components/stat-card";
 import { listApprovalRules } from "@/lib/approval-rules";
 import { listApproverQueue } from "@/lib/approvals-queue";
@@ -36,7 +34,7 @@ export default async function ApprovalsPage() {
   }
 
   return (
-    <AppShell title="Approval Queue" viewer={viewer} navItems={APPROVER_NAV_ITEMS}>
+    <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Awaiting my approval" value={awaitingApproval} color="blue" />
         <StatCard label="Exceptions to review" value={exceptionsToReview} color="red" />
@@ -141,6 +139,6 @@ export default async function ApprovalsPage() {
           </table>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }
